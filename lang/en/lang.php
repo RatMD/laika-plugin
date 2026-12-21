@@ -2,7 +2,7 @@
 
 return [
     'plugin' => [
-        'description' => 'LAIKA is an Inertia-inspired Vue/Vite adapter which lets you build your entire OctoberCMS theme in Vue while still using everything October provides.',
+        'description' => 'An Inertia.js-inspired plugin that brings Vue3 SFCs to OctoberCMS, connecting your PHP backend with a modern Vue frontend.',
     ],
     'editor' => [
         'menu' => [
