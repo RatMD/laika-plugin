@@ -7,8 +7,12 @@ passes that data to Vue in the browser.
 
 Visit [laika.works](laika.works) for more details.
 
+- [RatMD.Laika](https://github.com/RatMD/laika-plugin) (OctoberCMS Plugin) 
+- [@rat.md/laika](https://github.com/RatMD/laika.js) (TypeScript library) 
+- [RatMD.Laika](https://github.com/RatMD/laika-theme) (OctoberCMS Demo Template) 
+
 > [!CAUTION]
-> Laika is experimental. Check for breaking changes before upgrading.
+> The Laika project is still experimental. Check for breaking changes before upgrading.
 
 ## Features
 
