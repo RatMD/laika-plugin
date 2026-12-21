@@ -5,8 +5,6 @@ RatMD.Laika - A Vue3 Bridge for OctoberCMS
 October handles the request, runs your PHP and prepares the page data. [laika.js](https://github.com/RatMD/laika.js)
 passes that data to Vue in the browser.
 
-Visit [laika.works](laika.works) for more details.
-
 - [RatMD.Laika](https://github.com/RatMD/laika-plugin) (OctoberCMS Plugin) 
 - [@rat.md/laika](https://github.com/RatMD/laika.js) (TypeScript library) 
 - [RatMD.Laika](https://github.com/RatMD/laika-theme) (OctoberCMS Demo Template) 

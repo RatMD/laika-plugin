@@ -1,6 +1,9 @@
 RatMD.Laika / Changelog
 =======================
 
+## Version 0.1.3 (Alpha)
+- Fix: Allow Composer Installers 2.x alongside 1.x.
+
 ## Version 0.1.2 (Alpha)
 - Add: Support custom Vue HTML shells in `layouts/vue-layout.htm` or `layouts/vue.htm`, with parent theme and built-in fallbacks.
 - Update: Type the October priority dispatcher for page lookups.

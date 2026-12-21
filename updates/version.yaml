@@ -17,3 +17,5 @@ v0.1.2:
     - "Fix: Add the required Composer installer dependency."
     - "Fix: Resolve translations using the active October site locale."
     - "Fix: Resolve links with a secure, request-scoped active site context."
+v0.1.3:
+    - "Fix: Allow Composer Installers 2.x alongside 1.x."
