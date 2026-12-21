@@ -26,7 +26,7 @@
     "minimum-stability": "dev",
     "prefer-stable": true,
     "require": {
-        "composer/installers": "~1.0 || ^2.0",
+        "composer/installers": "^1.0 || ^2.0",
         "october/rain": "^4.2",
         "php": ">= 8.4"
     },
