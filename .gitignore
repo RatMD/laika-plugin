@@ -1,33 +1,85 @@
-# Logs
-logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
+# Dependencies & Builds
+composer.phar
+bootstrap/ssr
+node_modules/
+build/
+dist/
+docs/.vitepress/cache/
+docs/.vitepress/dist/
+/public/*
+!/public/robots.txt
+public/fonts-manifest.dev.json
+public/hot
+public/storage
+storage/pail
+storybook-static/
+resources/wayfinder
+vendor/
+.tmp/*
+tmp/*
+nbproject
 
-.DS_Store
-coverage
-node_modules
-vendor
-*.local
+# Project
+/bootstrap/compiled.php
+/database/database.sqlite
+/vendor
+/vendor_drm
+/modules
 
-/cypress/videos/
-/cypress/screenshots/
+# Secrets
+selenium.php
+sftp-config.json
+.ftpconfig
+auth.json
+.sentry-build.env
+.sentry-build.env.*
+!.sentry-build.env.example
+.build.env
+.build.env.*
+!.build.env.example
+.env
+.env.*
+!.env.example
+storage/*.key
 
-# Editor directories and files
-.vscode/*
-!.vscode/extensions.json
+# Editors specific
+.agents/
+.claude
+.codex-staging/
+.fleet
 .idea
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
-.hot
-/**/_dev.htm
+.nove
+.phpunit.cache
+.phpunit.result.cache
+.phpstorm.meta.php
+.vite
+.vscode
+.zed
 
-# Sentry Config File
-.env.sentry-build-plugin
-!package-lock.json
+# Platform specific
+.DS_Store
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.db
+*.tgz
+*.tsbuildinfo
+auth.json
+Homestead.json
+Homestead.yaml
+php_errors.log
+nginx-error.log
+nginx-access.log
+nginx-ssl.access.log
+nginx-ssl.error.log
+php-errors.log
+npm-debug.log
+yarn-error.log
+
+# Test output
+/.codex-*
+.phpactor.json
+.phpunit.result.cache
+coverage/
+test-results/
+playwright-report/
