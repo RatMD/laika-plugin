@@ -34,6 +34,7 @@ class Context
     /**
      * Build payload from controller and page objects.
      * @param Controller $controller
+     * @param Page|null $page
      * @return static
      */
     static public function createFromController(Controller $controller, ?Page $page = null)
@@ -57,14 +58,13 @@ class Context
     protected ?array $requiredKeysCache = null;
 
     /**
-     *
+     * Capture the CMS objects for the current request.
      * @param null|ThisVariable $thisVar
      * @param null|Controller $controller
      * @param null|Layout $layout
      * @param null|Page $page
      * @param null|Theme $theme
      * @param null|SiteDefinition $site
-     * @return void
      */
     public function __construct(
         public ?ThisVariable $thisVar = null,
@@ -95,7 +95,7 @@ class Context
     }
 
     /**
-     *
+     * Check whether the request selects a subset of the payload.
      * @return bool
      */
     public function isPartialRequest(): bool
@@ -108,7 +108,7 @@ class Context
     }
 
     /**
-     *
+     * Check whether the request needs the full payload.
      * @return bool
      */
     public function isFullRequest()
@@ -131,7 +131,7 @@ class Context
     }
 
     /**
-     *
+     * Resolve the requested payload paths grouped by root key.
      * @return array|null
      */
     public function requiredKeys(): array|null
@@ -168,7 +168,7 @@ class Context
     }
 
     /**
-     *
+     * Group dot-separated paths by their first segment.
      * @param string[] $paths
      * @return array
      */
@@ -210,7 +210,7 @@ class Context
 
     /**
      * Get property or method return from an object.
-     * @param mixed $obj
+     * @param mixed $object
      * @param string|string[] $prop
      * @return mixed
      */
@@ -249,7 +249,7 @@ class Context
     }
 
     /**
-     *
+     * Read a property from the current layout.
      * @param string|array $prop
      * @return mixed
      */
@@ -259,7 +259,7 @@ class Context
     }
 
     /**
-     *
+     * Read a property from the current page.
      * @param string|array $prop
      * @return mixed
      */
@@ -269,7 +269,7 @@ class Context
     }
 
     /**
-     *
+     * Read a property from the current theme.
      * @param string|array $prop
      * @return mixed
      */
@@ -279,7 +279,7 @@ class Context
     }
 
     /**
-     *
+     * Read a property from the current site.
      * @param string|array $prop
      * @return mixed
      */

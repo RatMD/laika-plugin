@@ -10,7 +10,7 @@ class SFC
     use Macroable;
 
     /**
-     * Extract a tag once and return
+     * Extract a matching section from Vue source.
      * @param string $src
      * @param string $tag
      * @return array
@@ -29,7 +29,7 @@ class SFC
     }
 
     /**
-     *
+     * Read the first matching Vue section.
      * @param string $src
      * @param string $tag
      * @return null|string
@@ -78,7 +78,7 @@ class SFC
     }
 
     /**
-     *
+     * Read all matching Vue sections.
      * @param string $src
      * @param string $tag
      * @return array
@@ -93,7 +93,7 @@ class SFC
     }
 
     /**
-     *
+     * Read the first script setup block.
      * @param string $src
      * @return null|string
      */
@@ -105,7 +105,7 @@ class SFC
     }
 
     /**
-     * Hydrate from SFC
+     * Parse Vue source into editable template sections.
      * @param string $content
      * @return array
      */
@@ -141,7 +141,7 @@ class SFC
     }
 
     /**
-     * Compile to SFC
+     * Assemble Vue source from template sections.
      * @param array $result
      * @return string
      */

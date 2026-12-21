@@ -5,7 +5,7 @@ namespace RatMD\Laika\Objects;
 use Cms\Classes\Asset as BaseAsset;
 
 /**
- * @todo
+ * Represents an editable theme asset under resources/assets.
  */
 class Asset extends BaseAsset
 {

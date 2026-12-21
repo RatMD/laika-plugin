@@ -9,16 +9,16 @@ use RatMD\Laika\Services\Shared;
 class SharedValue implements PayloadProvider
 {
     /**
-     *
+     * Prepare the provider for shared properties.
      * @param Shared $shared
-     * @return void
      */
     public function __construct(
         protected Shared $shared
     ) { }
 
     /**
-     * @inheritdoc
+     * Specify when to include this provider in the payload.
+     * @return PayloadMode
      */
     public function getMode(): PayloadMode
     {
@@ -26,7 +26,9 @@ class SharedValue implements PayloadProvider
     }
 
     /**
-     * @inheritdoc
+     * Return shared properties.
+     * @param array|null $only
+     * @return mixed
      */
     public function toPayload(?array $only = null): mixed
     {

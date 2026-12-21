@@ -15,7 +15,7 @@ class Resource extends Asset
 
     /**
      * Creates a resource model with Laika's editable text extensions enabled.
-     * @param Theme $theme 
+     * @param Theme $theme
      */
     public function __construct(Theme $theme)
     {

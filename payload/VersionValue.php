@@ -20,16 +20,16 @@ class VersionValue implements PayloadProvider
     protected $version = null;
 
     /**
-     *
+     * Prepare the provider for the current asset version.
      * @param Context $context
-     * @return void
      */
     public function __construct(
         protected Context $context
     ) { }
 
     /**
-     * @inheritdoc
+     * Specify when to include this provider in the payload.
+     * @return PayloadMode
      */
     public function getMode(): PayloadMode
     {
@@ -37,7 +37,9 @@ class VersionValue implements PayloadProvider
     }
 
     /**
-     * @inheritdoc
+     * Return the current asset version.
+     * @param array|null $only
+     * @return mixed
      */
     public function toPayload(?array $only = null): mixed
     {

@@ -7,7 +7,7 @@ use October\Rain\Filesystem\Definitions as FileDefinitions;
 trait HasExtensionAssetsState
 {
     /**
-     *
+     * Format recognized asset extensions for the editor.
      * @return string
      */
     protected function getAssetExtensionListInitialState(): string

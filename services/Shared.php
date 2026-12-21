@@ -16,14 +16,13 @@ class Shared implements PartialArrayable
     protected array $entries = [];
 
     /**
-     *
-     * @return void
+     * Initialize the shared property collection.
      */
     public function __construct()
     { }
 
     /**
-     *
+     * Resolve shared entries for the requested paths.
      * @param null|array $only
      * @return array
      */
@@ -51,7 +50,7 @@ class Shared implements PartialArrayable
     }
 
     /**
-     *
+     * Check whether a shared key belongs to the requested paths.
      * @param string $key
      * @param string[] $only
      * @return bool
@@ -78,7 +77,7 @@ class Shared implements PartialArrayable
     }
 
     /**
-     *
+     * Store a shared entry by key.
      * @param Entry $entry
      * @return Shared
      */
@@ -89,7 +88,7 @@ class Shared implements PartialArrayable
     }
 
     /**
-     *
+     * Remove a shared property.
      * @param string $key
      * @return Shared
      */
@@ -100,7 +99,7 @@ class Shared implements PartialArrayable
     }
 
     /**
-     *
+     * Register a shared value with its inclusion policy.
      * @param string $key
      * @param mixed $value
      * @param PayloadMode $mode
@@ -118,7 +117,7 @@ class Shared implements PartialArrayable
     }
 
     /**
-     *
+     * Share a value on initial and forced visits.
      * @param string $key
      * @param mixed $value
      * @param null|callable $condition
@@ -135,7 +134,7 @@ class Shared implements PartialArrayable
     }
 
     /**
-     *
+     * Share a value on every eligible visit.
      * @param string $key
      * @param mixed $value
      * @param null|callable $condition
@@ -152,7 +151,7 @@ class Shared implements PartialArrayable
     }
 
     /**
-     *
+     * Share a value when the condition holds.
      * @param string $key
      * @param mixed $value
      * @param callable $condition
@@ -169,7 +168,7 @@ class Shared implements PartialArrayable
     }
 
     /**
-     *
+     * Share a value when the condition does not hold.
      * @param string $key
      * @param mixed $value
      * @param callable $condition
@@ -186,7 +185,7 @@ class Shared implements PartialArrayable
     }
 
     /**
-     *
+     * Remove all shared entries.
      * @return Shared
      */
     public function flush(): static

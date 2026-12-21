@@ -17,7 +17,7 @@ use RatMD\Laika\Objects\Type;
 trait HasExtensionState
 {
     /**
-     *
+     * Leave native asset navigation to the CMS editor.
      * @param Theme $theme
      * @param SectionDefinition $section
      * @return void
@@ -28,7 +28,7 @@ trait HasExtensionState
     }
 
     /**
-     *
+     * List Vue components in the editor navigator.
      * @param Theme $theme
      * @param SectionDefinition $section
      * @return void
@@ -81,7 +81,7 @@ trait HasExtensionState
     }
 
     /**
-     *
+     * Leave layout navigation to the CMS editor.
      * @param Theme $theme
      * @param SectionDefinition $section
      * @return void
@@ -92,7 +92,7 @@ trait HasExtensionState
     }
 
     /**
-     *
+     * Leave page navigation to the CMS editor.
      * @param Theme $theme
      * @param SectionDefinition $section
      * @return void
@@ -103,7 +103,7 @@ trait HasExtensionState
     }
 
     /**
-     *
+     * Add editable theme resources to the navigator.
      * @param Theme $theme
      * @param SectionDefinition $section
      * @return void
@@ -122,9 +122,9 @@ trait HasExtensionState
 
     /**
      * Adds TypeScript declaration files to the Editor navigator.
-     * @param Theme $theme 
-     * @param SectionDefinition $section 
-     * @return void 
+     * @param Theme $theme
+     * @param SectionDefinition $section
+     * @return void
      */
     public function addTypesNavigatorNodes(Theme $theme, SectionDefinition $section): void
     {
@@ -138,7 +138,7 @@ trait HasExtensionState
     }
 
     /**
-     *
+     * Leave the assets list to the native CMS editor.
      * @param Theme $theme
      * @param User $user
      * @return array
@@ -149,7 +149,7 @@ trait HasExtensionState
     }
 
     /**
-     *
+     * List component file names for the editor.
      * @param Theme $theme
      * @param User $user
      * @return array
@@ -171,7 +171,7 @@ trait HasExtensionState
     }
 
     /**
-     *
+     * Leave the layouts list to the native CMS editor.
      * @param Theme $theme
      * @param User $user
      * @return array
@@ -182,7 +182,7 @@ trait HasExtensionState
     }
 
     /**
-     *
+     * Leave the pages list to the native CMS editor.
      * @param Theme $theme
      * @param User $user
      * @return array
@@ -193,7 +193,7 @@ trait HasExtensionState
     }
 
     /**
-     *
+     * List editable resources outside the dedicated source folders.
      * @param Theme $theme
      * @param User $user
      * @return array
@@ -209,9 +209,9 @@ trait HasExtensionState
 
     /**
      * Returns TypeScript declaration files for editor controller fallbacks.
-     * @param Theme $theme 
-     * @param User $user 
-     * @return array 
+     * @param Theme $theme
+     * @param User $user
+     * @return array
      */
     protected function loadTypesForUiLists(Theme $theme, User $user): array
     {
@@ -220,13 +220,13 @@ trait HasExtensionState
 
     /**
      * Adds an editable text-asset branch to a staging navigator section.
-     * @param Theme $theme 
-     * @param SectionDefinition $section 
+     * @param Theme $theme
+     * @param SectionDefinition $section
      * @param class-string<Asset> $assetClass
-     * @param string $label 
-     * @param string $documentType 
+     * @param string $label
+     * @param string $documentType
      * @param array<int, string> $excludedDirectories
-     * @return void 
+     * @return void
      */
     private function addTextAssetNavigatorNodes(
         Theme $theme,
@@ -283,7 +283,7 @@ trait HasExtensionState
 
     /**
      * Returns editable paths for a text-asset document type.
-     * @param Theme $theme 
+     * @param Theme $theme
      * @param class-string<Asset> $assetClass
      * @param array<int, string> $excludedDirectories
      * @return array<int, string>

@@ -2,6 +2,7 @@
 
 namespace RatMD\Laika\Concerns;
 
+use ApplicationException;
 use SystemException;
 use Backend\Facades\BackendAuth;
 use Editor\Classes\ApiHelpers;
@@ -16,12 +17,12 @@ use RatMD\Laika\Objects\Type;
 trait HasExtensionCrud
 {
     /**
-     *
-     * @param mixed $documentType
-     * @return string
+     * Map a LAIKA document type to its template model.
+     * @param string $documentType
+     * @return class-string
      * @throws SystemException
      */
-    private function resolveTypeClassName($documentType)
+    private function resolveTypeClassName(string $documentType): string
     {
         $types = [
             EditorExtension::DOCUMENT_TYPE_ASSET        => Asset::class,
@@ -40,7 +41,7 @@ trait HasExtensionCrud
     }
 
     /**
-     *
+     * Build editor metadata for a theme document.
      * @param mixed $template
      * @param mixed $documentData
      * @return array
@@ -83,17 +84,24 @@ trait HasExtensionCrud
     }
 
     /**
-     *
-     * @todo
+     * Restrict LAIKA source files to users allowed to edit theme assets.
+     * @param string $documentType
+     * @return void
+     * @throws ApplicationException
      */
-    private function assertDocumentTypePermissions($documentType)
+    private function assertDocumentTypePermissions(string $documentType): void
     {
+        $this->resolveTypeClassName($documentType);
         $user = BackendAuth::getUser();
-        return true;
+        if (!$user?->hasAnyAccess(['editor.cms_assets'])) {
+            throw new ApplicationException(trans('cms::lang.editor.error_no_doctype_permissions', [
+                'doctype' => $documentType,
+            ]));
+        }
     }
 
     /**
-     *
+     * Validate and save the selected theme document.
      * @return mixed
      */
     protected function command_onSaveDocument()

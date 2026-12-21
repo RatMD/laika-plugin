@@ -17,16 +17,16 @@ use RatMD\Laika\Services\Context;
 class OctoberValue implements PayloadProvider
 {
     /**
-     *
+     * Prepare the provider for October routes and translations.
      * @param Context $context
-     * @return void
      */
     public function __construct(
         protected Context $context
     ) { }
 
     /**
-     * @inheritdoc
+     * Specify when to include this provider in the payload.
+     * @return PayloadMode
      */
     public function getMode(): PayloadMode
     {
@@ -34,7 +34,9 @@ class OctoberValue implements PayloadProvider
     }
 
     /**
-     * @inheritdoc
+     * Return October routes and translations.
+     * @param array|null $only
+     * @return mixed
      */
     public function toPayload(?array $only = null): mixed
     {
@@ -163,8 +165,9 @@ class OctoberValue implements PayloadProvider
     }
 
     /**
-     *
+     * Load the theme translation keys and resolve their localized strings.
      * @return array
+     * @throws \RuntimeException
      */
     public function collectStrings(): array
     {
@@ -220,7 +223,7 @@ class OctoberValue implements PayloadProvider
     }
 
     /**
-     *
+     * Translate extracted keys for the requested locale.
      * @param array $keys
      * @param string $locale
      * @return array

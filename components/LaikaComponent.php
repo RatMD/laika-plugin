@@ -14,7 +14,8 @@ class LaikaComponent extends ComponentBase
 {
 
     /**
-     * componentDetails
+     * Describe the LAIKA component in the CMS editor.
+     * @return array
      */
     public function componentDetails()
     {
@@ -26,7 +27,8 @@ class LaikaComponent extends ComponentBase
 
 
     /**
-     * defineProperties
+     * Return the component settings exposed by the inspector.
+     * @return array
      */
     public function defineProperties()
     {
@@ -34,7 +36,8 @@ class LaikaComponent extends ComponentBase
     }
 
     /**
-     * init component
+     * Register shared values and placeholders from component settings.
+     * @return void
      */
     public function init()
     {

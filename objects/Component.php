@@ -53,7 +53,7 @@ class Component extends VueCompoundObject
     protected $parsable = [];
 
     /**
-     *
+     * Extract Vue sections after loading a component.
      * @return void
      */
     public function afterFetch()
@@ -66,7 +66,7 @@ class Component extends VueCompoundObject
     }
 
     /**
-     *
+     * Compile Vue sections before saving a component.
      * @return void
      */
     public function beforeSave()
@@ -80,7 +80,7 @@ class Component extends VueCompoundObject
 
 
     /**
-     * beforeValidate applies custom validation rules
+     * Leave component validation rules unchanged.
      * @return void
      */
     public function beforeValidate()

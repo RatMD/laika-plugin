@@ -5,7 +5,6 @@ namespace RatMD\Laika\VueComponents;
 use Backend\Classes\VueComponentBase;
 use Backend\VueComponents\MonacoEditor;
 use Cms\VueComponents\CmsObjectComponentList;
-use Throwable;
 
 class SFCEditor extends VueComponentBase
 {
@@ -23,11 +22,9 @@ class SFCEditor extends VueComponentBase
     ];
 
     /**
-     * Renders the SFC editor template from its trusted package-relative file.
-     * October's view guard rejects Composer junction targets outside the app base
-     * directory, even when the public plugin path itself is inside that directory.
-     * @return string 
-     * @throws Throwable 
+     * Renders the SFC editor template from its trusted package-relative file. October's view guard rejects Composer junction targets outside the app base directory, even when the public plugin path itself is inside that directory.
+     * @return string
+     * @throws \Throwable
      */
     public function render()
     {
@@ -50,7 +47,7 @@ class SFCEditor extends VueComponentBase
 
     /**
      * Returns the public ESM path independently of Composer path-repository junctions.
-     * @return string 
+     * @return string
      */
     public function getEsmModulePath(): string
     {

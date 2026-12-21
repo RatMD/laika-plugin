@@ -62,12 +62,12 @@ class LaikaTokenMiddleware
     protected function appendLaikaPayload(Response $response): void
     {
         try {
-            $content = json_decode((string) $response->getContent(), true, 512, \JSON_THROW_ON_ERROR);
-            if (!is_array($content)) {
+            $content = json_decode((string) $response->getContent(), false, 512, \JSON_THROW_ON_ERROR);
+            if (!$content instanceof \stdClass) {
                 return;
             }
 
-            $content['__laika'] = app(Payload::class)->toArray();
+            $content->__laika = app(Payload::class)->toArray();
             $response->setContent(json_encode(
                 $content,
                 \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE

@@ -6,13 +6,13 @@ use Cms\Classes\Layout as CmsLayout;
 use Cms\Classes\Theme as CmsTheme;
 
 /**
- * @todo
+ * Provides the HTML shell for CMS pages rendered by Vue.
  */
 class VueLayout extends CmsLayout
 {
     /**
-     *
-     * @return $this
+     * Create the HTML shell for a Vue page.
+     * @return static
      */
     static public function createDefaultLayout()
     {

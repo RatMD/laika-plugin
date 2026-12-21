@@ -13,10 +13,9 @@ use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 class Responder
 {
     /**
-     *
+     * Bind the navigation request to its payload.
      * @param Request $request
      * @param Payload $payload
-     * @return void
      */
     public function __construct(
         protected Request $request,
@@ -24,14 +23,14 @@ class Responder
     ) { }
 
     /**
-     *
+     * Select the LAIKA navigation response or defer to October.
      * @param Controller $controller
      * @param Page $page
      * @param string $url
      * @param mixed $result
-     * @return null
+     * @return SymfonyResponse|null
      */
-    public function respond(Controller $controller, Page $page, string $url, mixed $result)
+    public function respond(Controller $controller, Page $page, string $url, mixed $result): ?SymfonyResponse
     {
         if (!$this->request->header('X-Laika')) {
             return null;
@@ -47,10 +46,10 @@ class Responder
             $resolver->set(Context::createFromController($controller, $page));
         }
 
-        // Handle specific AJAX requests
+        // Preserve October's handler response. LaikaTokenMiddleware appends __laika.
         $request = $controller->getAjaxRequest();
         if ($request->hasAjaxHandler()) {
-            return null; // @todo WiP
+            return null;
         }
 
         // Laika Response
@@ -105,7 +104,7 @@ class Responder
     }
 
     /**
-     *
+     * List all nested keys in dot notation, including parent keys.
      * @param array $data
      * @param string $prefix
      * @return array
@@ -127,7 +126,7 @@ class Responder
     }
 
     /**
-     *
+     * Convert HTTP redirects into LAIKA location responses.
      * @param SymfonyResponse $response
      * @return SymfonyResponse
      */

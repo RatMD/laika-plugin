@@ -9,7 +9,7 @@ class PHP
     use Macroable;
 
     /**
-     *
+     * List public methods excluding inherited names.
      * @param string $class
      * @return string[]
      */
@@ -30,7 +30,7 @@ class PHP
     }
 
     /**
-     *
+     * List public class variables excluding inherited names.
      * @param string $class
      * @return string[]
      */

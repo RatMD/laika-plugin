@@ -27,9 +27,9 @@ class Extension extends AbstractExtension
     }
 
     /**
-     *
+     * Render the server-managed document head.
      * @param array $context
-     * @return Markup
+     * @return Markup|string
      */
     public function laikaHeadFunction(array $context = [])
     {
@@ -52,7 +52,7 @@ class Extension extends AbstractExtension
     }
 
     /**
-     *
+     * Render the Vue mount point and initial LAIKA payload.
      * @param array $context
      * @return Markup
      */
@@ -63,7 +63,7 @@ class Extension extends AbstractExtension
     }
 
     /**
-     *
+     * Render the theme entry points using Vite.
      * @param array $context
      * @return Markup
      */

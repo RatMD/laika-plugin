@@ -7,20 +7,19 @@ use Illuminate\Contracts\Support\Arrayable;
 class Placeholders implements Arrayable
 {
     /**
-     *
-     * @var array
+     * Rendered content indexed by placeholder name.
+     * @var array<string, string>
      */
     protected array $entries = [];
 
     /**
-     *
-     * @return void
+     * Initialize the placeholder collection.
      */
     public function __construct()
     { }
 
     /**
-     *
+     * Return placeholder content indexed by name.
      * @return array
      */
     public function toArray()
@@ -29,7 +28,7 @@ class Placeholders implements Arrayable
     }
 
     /**
-     *
+     * Assign content to a named placeholder.
      * @param string $name
      * @param string $content
      * @return static
@@ -41,7 +40,7 @@ class Placeholders implements Arrayable
     }
 
     /**
-     *
+     * Remove a named placeholder.
      * @param string $name
      * @return $this
      */

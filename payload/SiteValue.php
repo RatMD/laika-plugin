@@ -13,16 +13,16 @@ use RatMD\Laika\Services\Context;
 class SiteValue implements PayloadProvider
 {
     /**
-     *
+     * Prepare the provider for site metadata and the link context token.
      * @param Context $context
-     * @return void
      */
     public function __construct(
         protected Context $context
     ) { }
 
     /**
-     * @inheritdoc
+     * Specify when to include this provider in the payload.
+     * @return PayloadMode
      */
     public function getMode(): PayloadMode
     {
@@ -30,7 +30,9 @@ class SiteValue implements PayloadProvider
     }
 
     /**
-     * @inheritdoc
+     * Return site metadata and the link context token.
+     * @param array|null $only
+     * @return mixed
      */
     public function toPayload(?array $only = null): mixed
     {

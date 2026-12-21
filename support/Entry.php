@@ -16,7 +16,6 @@ class Entry
      * @param PayloadMode $mode
      * @param mixed $resolver
      * @param null|bool|callable(Context, Payload):bool $condition
-     * @return void
      */
     public function __construct(
         public readonly string $key,
@@ -68,6 +67,7 @@ class Entry
     /**
      * Normalize the payload entry value.
      * @param mixed $value
+     * @param array|null $only
      * @return mixed
      */
     private function normalize(mixed $value, ?array $only = null): mixed
@@ -89,9 +89,10 @@ class Entry
     }
 
     /**
-     *
+     * Select nested values by their requested paths.
      * @param array $data
      * @param string[] $paths
+     * @return array
      */
     protected function projectArray(array $data, array $paths): array
     {

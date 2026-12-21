@@ -17,11 +17,10 @@ use RatMD\Laika\Services\Placeholders;
 class PageValue implements PayloadProvider
 {
     /**
-     *
+     * Prepare the provider for page metadata and props.
      * @param Context $context
      * @param Head $head
      * @param Placeholders $placeholders
-     * @return void
      */
     public function __construct(
         protected Context $context,
@@ -30,7 +29,8 @@ class PageValue implements PayloadProvider
     ) { }
 
     /**
-     * @inheritdoc
+     * Specify when to include this provider in the payload.
+     * @return PayloadMode
      */
     public function getMode(): PayloadMode
     {
@@ -38,7 +38,9 @@ class PageValue implements PayloadProvider
     }
 
     /**
-     * @inheritdoc
+     * Return page metadata and props.
+     * @param array|null $only
+     * @return mixed
      */
     public function toPayload(?array $only = null): mixed
     {
@@ -139,7 +141,7 @@ class PageValue implements PayloadProvider
     }
 
     /**
-     *
+     * Derive the Vue component name from the current page.
      * @return string
      */
     protected function resolveComponent(): string
@@ -160,7 +162,7 @@ class PageValue implements PayloadProvider
     }
 
     /**
-     *
+     * Collect variables from the active CMS page object.
      * @return array
      */
     protected function collectProperties(): array

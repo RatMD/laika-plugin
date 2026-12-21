@@ -7,13 +7,13 @@ use RuntimeException;
 class ContextResolver
 {
     /**
-     *
+     * CMS context bound to the current request.
      * @var null|Context
      */
     private ?Context $current = null;
 
     /**
-     *
+     * Set the current CMS context.
      * @param Context $context
      * @return void
      */
@@ -23,7 +23,7 @@ class ContextResolver
     }
 
     /**
-     *
+     * Check whether the current request has a CMS context.
      * @return bool
      */
     public function has(): bool
@@ -32,8 +32,9 @@ class ContextResolver
     }
 
     /**
-     *
+     * Return the current CMS context.
      * @return Context
+     * @throws RuntimeException
      */
     public function get(): Context
     {
@@ -45,7 +46,7 @@ class ContextResolver
     }
 
     /**
-     *
+     * Discard the current CMS context.
      * @return void
      */
     public function clear(): void

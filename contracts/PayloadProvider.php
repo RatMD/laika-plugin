@@ -7,7 +7,7 @@ use RatMD\Laika\Enums\PayloadMode;
 interface PayloadProvider
 {
     /**
-     * The desired payload mode for this provider data.
+     * Specify when to include this provider in the payload.
      * @return PayloadMode
      */
     public function getMode(): PayloadMode;

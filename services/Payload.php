@@ -10,13 +10,12 @@ class Payload implements Arrayable
 {
     /**
      * Registered payload value classes keyed by payload key.
-     * @var array<string,PayloadEntry>
+     * @var array<string, class-string<PayloadProvider>>
      */
     protected array $entries = [];
 
     /**
      * Create a new instance.
-     * @return void
      */
     public function __construct() {}
 

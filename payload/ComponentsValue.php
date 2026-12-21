@@ -24,11 +24,10 @@ use Tailor\Components\SectionComponent;
 class ComponentsValue implements PayloadProvider
 {
     /**
-     *
+     * Prepare the provider for component state and rendered markup.
      * @param Context $context
      * @param Shared $shared
      * @param Head $head
-     * @return void
      */
     public function __construct(
         protected Context $context,
@@ -37,7 +36,8 @@ class ComponentsValue implements PayloadProvider
     ) { }
 
     /**
-     * @inheritdoc
+     * Specify when to include this provider in the payload.
+     * @return PayloadMode
      */
     public function getMode(): PayloadMode
     {
@@ -45,7 +45,9 @@ class ComponentsValue implements PayloadProvider
     }
 
     /**
-     * @inheritdoc
+     * Return component state and rendered markup.
+     * @param array|null $only
+     * @return mixed
      */
     public function toPayload(?array $only = null): mixed
     {
@@ -94,7 +96,7 @@ class ComponentsValue implements PayloadProvider
     }
 
     /**
-     * Partial component collection (using subpaths for root "components")
+     * Partial component collection (using subpaths for root "components").
      * @param string[] $only
      * @return array
      */
@@ -378,7 +380,7 @@ class ComponentsValue implements PayloadProvider
     }
 
     /**
-     *
+     * Apply the resource component settings to the current page.
      * @param Resources $object
      * @return void
      */
@@ -477,9 +479,7 @@ class ComponentsValue implements PayloadProvider
     }
 
     /**
-     * Normalize Tailor records while preserving dynamic fieldset values.
-     * Tailor stores nested-form values behind model accessors that are not
-     * included by the default Eloquent toArray() implementation.
+     * Normalize Tailor records while preserving dynamic fieldset values. Tailor stores nested-form values behind model accessors that are not included by the default Eloquent toArray() implementation.
      * @param mixed $value
      * @return mixed
      */

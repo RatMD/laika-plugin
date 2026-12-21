@@ -73,14 +73,13 @@ class EditorExtension extends ExtensionBase
     const DOCUMENT_TYPE_TYPE = 'laika-type';
 
     /**
-     *
+     * Theme selected for the current editor request.
      * @var ?Theme
      */
     protected ?Theme $cachedTheme = null;
 
     /**
-     * Ensures native CMS scanners include both October and Vue templates before
-     * the Editor builds its navigator state.
+     * Ensures native CMS scanners include both October and Vue templates before the Editor builds its navigator state.
      */
     public function __construct()
     {
@@ -102,7 +101,7 @@ class EditorExtension extends ExtensionBase
     }
 
     /**
-     * Returns unique extension namespace
+     * Returns unique extension namespace.
      * @return string
      */
     public function getNamespace(): string
@@ -111,7 +110,7 @@ class EditorExtension extends ExtensionBase
     }
 
     /**
-     * Returns extension position in the Editor Navigator
+     * Returns extension position in the Editor Navigator.
      * @return int
      */
     public function getExtensionSortOrder(): int
@@ -156,7 +155,7 @@ class EditorExtension extends ExtensionBase
     }
 
     /**
-     * Returns the theme object to use for the editor
+     * Returns the theme object to use for the editor.
      * @return ?Theme
      */
     protected function getTheme(): ?Theme
@@ -192,7 +191,7 @@ class EditorExtension extends ExtensionBase
     /**
      * Clears the application cache for an authorized backend superuser.
      * @return array{message: string, output: string}
-     * @throws ApplicationException 
+     * @throws ApplicationException
      */
     protected function command_onClearCache(): array
     {
@@ -214,7 +213,7 @@ class EditorExtension extends ExtensionBase
     /**
      * Builds the selected theme assets for an authorized backend superuser.
      * @return array{message: string, output: string}
-     * @throws ApplicationException 
+     * @throws ApplicationException
      */
     protected function command_onBuildAssets(): array
     {
@@ -258,8 +257,8 @@ class EditorExtension extends ExtensionBase
 
     /**
      * Ensures template maintenance actions are restricted to backend superusers.
-     * @return void 
-     * @throws ApplicationException 
+     * @return void
+     * @throws ApplicationException
      */
     private function assertCanRunTemplateActions(): void
     {
@@ -272,8 +271,8 @@ class EditorExtension extends ExtensionBase
 
     /**
      * Limits command output returned to the browser.
-     * @param string $output 
-     * @return string 
+     * @param string $output
+     * @return string
      */
     private function trimCommandOutput(string $output): string
     {
@@ -285,30 +284,29 @@ class EditorExtension extends ExtensionBase
     }
 
     /**
-     * Returns custom state data required for the extension client-side controller
+     * Returns custom state data required for the extension client-side controller.
      * @return array
      */
     public function getCustomData(): array
     {
         $user = BackendAuth::getUser();
         $theme = $this->getTheme();
+        $canManageAssets = $user?->hasAnyAccess(['editor.cms_assets']) ?? false;
+        $showFiles = $canManageAssets && $theme !== null;
 
         return [
             'canRunTemplateActions'          => $user?->isSuperUser() ?? false,
-            'cmsNavigatorNodes'              => $theme ? $this->makeCmsNavigatorNodes($theme) : [],
-            'assets'                        => $this->loadAssetsForUiLists($theme, $user),
-            'components'                    => $this->loadComponentsForUiLists($theme, $user),
-            'layouts'                       => $this->loadLayoutsForUiLists($theme, $user),
-            'pages'                         => $this->loadPagesForUiLists($theme, $user),
-            'resources'                     => $this->loadResourcesForUiLists($theme, $user),
-            'types'                         => $this->loadTypesForUiLists($theme, $user),
-
-            //@todo temporary, replace with laika/cms-related permissions
-            'canManagePages'                => true ?? $user->hasAnyAccess(['editor.cms_pages']),
-            'canManagePartials'             => true ?? $user->hasAnyAccess(['editor.cms_partials']),
-            'canManageContent'              => true ?? $user->hasAnyAccess(['editor.cms_content']),
-            'canManageAssets'               => true ?? $user->hasAnyAccess(['editor.cms_assets']),
-
+            'cmsNavigatorNodes'              => $showFiles ? $this->makeCmsNavigatorNodes($theme) : [],
+            'assets'                        => $showFiles ? $this->loadAssetsForUiLists($theme, $user) : [],
+            'components'                    => $showFiles ? $this->loadComponentsForUiLists($theme, $user) : [],
+            'layouts'                       => $showFiles ? $this->loadLayoutsForUiLists($theme, $user) : [],
+            'pages'                         => $showFiles ? $this->loadPagesForUiLists($theme, $user) : [],
+            'resources'                     => $showFiles ? $this->loadResourcesForUiLists($theme, $user) : [],
+            'types'                         => $showFiles ? $this->loadTypesForUiLists($theme, $user) : [],
+            'canManagePages'                => $user?->hasAnyAccess(['editor.cms_pages']) ?? false,
+            'canManagePartials'             => $user?->hasAnyAccess(['editor.cms_partials']) ?? false,
+            'canManageContent'              => $user?->hasAnyAccess(['editor.cms_content']) ?? false,
+            'canManageAssets'               => $canManageAssets,
             'editableAssetExtensions'       => Asset::getEditableExtensions(),
             'databaseTemplatesEnabled'      => $theme ? $theme->secondLayerEnabled() : false,
             'assetExtensionList'            => $this->getAssetExtensionListInitialState(),
@@ -323,7 +321,7 @@ class EditorExtension extends ExtensionBase
 
     /**
      * Builds Laika nodes that are merged into October's native CMS section.
-     * @param Theme $theme 
+     * @param Theme $theme
      * @return array<int, array<string, mixed>>
      */
     private function makeCmsNavigatorNodes(Theme $theme): array

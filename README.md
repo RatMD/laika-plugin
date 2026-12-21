@@ -1,5 +1,5 @@
-LAIKA Plugin for OctoberCMS
-===========================
+RatMD.Laika - A Vue3 Bridge for OctoberCMS
+==========================================
 
 > [!CAUTION]
 > This is an experimental OctoberCMS extension and may change at any time. Use it with care and
@@ -46,7 +46,7 @@ php artisan theme:install RatMD.Laika
 
 The documentation can be found on [docs.laika.works](https://docs.laika.works).
 
-## Copyright
+## Copyright & License
 
-Copyright © 2025 - 2026 rat.md.\
-Published under the MIT-License.
+Published under the [MIT License](LICENSE.md). \
+Copyright © 2026 Sam <sam@rat.md> (https://rat.md)

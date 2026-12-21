@@ -1,7 +1,8 @@
-LAIKA Plugin / Changelog
-========================
+RatMD.Laika / Changelog
+=======================
 
 ## Version 0.1.2 (Alpha)
+- Update: Minor changes.
 - Fix: Add the required Composer installer dependency.
 - Fix: Resolve translations using the active October site locale.
 - Fix: Resolve links with a secure, request-scoped active site context.

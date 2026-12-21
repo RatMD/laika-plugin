@@ -5,7 +5,7 @@ namespace RatMD\Laika\Objects;
 use RatMD\Laika\Classes\VueCompoundObject;
 
 /**
- * @todo
+ * Represents a Vue page stored under resources/pages.
  */
 class Page extends VueCompoundObject
 {

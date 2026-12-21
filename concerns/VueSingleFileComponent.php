@@ -7,7 +7,7 @@ use RatMD\Laika\Support\SFC;
 trait VueSingleFileComponent
 {
     /**
-     *
+     * Check whether the template uses the Vue file extension.
      * @return bool
      */
     public function isVue(): bool
@@ -16,7 +16,7 @@ trait VueSingleFileComponent
     }
 
     /**
-     *
+     * Read Vue source sections into the template attributes.
      * @return void
      */
     public function hydrateContent(): void
@@ -28,7 +28,7 @@ trait VueSingleFileComponent
     }
 
     /**
-     *
+     * Rebuild the Vue source from the template attributes.
      * @return void
      */
     public function compileContent(): void

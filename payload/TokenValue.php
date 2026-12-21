@@ -11,7 +11,8 @@ use RatMD\Laika\Enums\PayloadMode;
 class TokenValue implements PayloadProvider
 {
     /**
-     * @inheritdoc
+     * Specify when to include this provider in the payload.
+     * @return PayloadMode
      */
     public function getMode(): PayloadMode
     {
@@ -19,7 +20,9 @@ class TokenValue implements PayloadProvider
     }
 
     /**
-     * @inheritdoc
+     * Return the CSRF and LAIKA request tokens.
+     * @param array|null $only
+     * @return mixed
      */
     public function toPayload(?array $only = null): mixed
     {

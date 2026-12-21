@@ -12,16 +12,16 @@ use RatMD\Laika\Services\Context;
 class ThemeValue implements PayloadProvider
 {
     /**
-     *
+     * Prepare the provider for active theme settings.
      * @param Context $context
-     * @return void
      */
     public function __construct(
         protected Context $context
     ) { }
 
     /**
-     * @inheritdoc
+     * Specify when to include this provider in the payload.
+     * @return PayloadMode
      */
     public function getMode(): PayloadMode
     {
@@ -29,7 +29,9 @@ class ThemeValue implements PayloadProvider
     }
 
     /**
-     * @inheritdoc
+     * Return active theme settings.
+     * @param array|null $only
+     * @return mixed
      */
     public function toPayload(?array $only = null): mixed
     {

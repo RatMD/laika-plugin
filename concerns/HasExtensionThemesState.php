@@ -12,7 +12,9 @@ use Backend\VueComponents\TreeView\SectionDefinition;
 trait HasExtensionThemesState
 {
     /**
-     * createCmsSectionThemeMenuItems
+     * Build the theme selection menu for the CMS section.
+     * @param SectionDefinition $section
+     * @return void
      */
     private function createCmsSectionThemeMenuItems(SectionDefinition $section)
     {

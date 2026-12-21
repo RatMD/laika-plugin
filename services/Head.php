@@ -8,20 +8,19 @@ use Illuminate\Contracts\Support\Arrayable;
 class Head implements Arrayable
 {
     /**
-     *
+     * Head attributes indexed by tag name and entry key.
      * @var array
      */
     protected array $entries = [];
 
     /**
-     *
-     * @return void
+     * Initialize the document head.
      */
     public function __construct()
     { }
 
     /**
-     *
+     * Group document head entries for rendering.
      * @return array
      */
     public function toArray()
@@ -69,11 +68,11 @@ class Head implements Arrayable
     }
 
     /**
-     *
+     * Store a head entry by tag and key.
      * @param string $tag
      * @param string $key
      * @param array $attrs
-     * @return void
+     * @return $this
      */
     protected function set(string $tag, string $key, array $attrs)
     {
@@ -83,7 +82,7 @@ class Head implements Arrayable
     }
 
     /**
-     *
+     * Keep supported head attributes and discard null values.
      * @param array $attrs
      * @param array $allowed
      * @return array<int|string, mixed>
@@ -101,10 +100,10 @@ class Head implements Arrayable
     }
 
     /**
-     * Add <meta /> Tag
+     * Register a meta tag in the document head.
      * @param array $attrs
-     * @return void
-     * @throws mixed
+     * @return $this
+     * @throws \InvalidArgumentException
      */
     public function meta(array $attrs)
     {
@@ -121,10 +120,10 @@ class Head implements Arrayable
     }
 
     /**
-     * Add <link /> tag
+     * Register a link tag in the document head.
      * @param array $attrs
-     * @return void
-     * @throws mixed
+     * @return $this
+     * @throws \InvalidArgumentException
      */
     public function link(array $attrs)
     {
@@ -157,11 +156,11 @@ class Head implements Arrayable
     }
 
     /**
-     * Add inline <style /> Tag
+     * Register an inline stylesheet.
      * @param array $attrs
      * @param string $content
-     * @return void
-     * @throws mixed
+     * @return $this
+     * @throws \InvalidArgumentException
      */
     public function style(array $attrs, string $content)
     {
@@ -180,10 +179,10 @@ class Head implements Arrayable
     }
 
     /**
-     * Add <script /> Tag
+     * Register an external script.
      * @param array $attrs
-     * @return void
-     * @throws mixed
+     * @return $this
+     * @throws \InvalidArgumentException
      */
     public function script(array $attrs)
     {
@@ -215,11 +214,11 @@ class Head implements Arrayable
     }
 
     /**
-     * Add inline <script /> tag
+     * Register an inline script.
      * @param array $attrs
      * @param string $content
-     * @return void
-     * @throws mixed
+     * @return $this
+     * @throws \InvalidArgumentException
      */
     public function inlineScript(array $attrs, string $content)
     {

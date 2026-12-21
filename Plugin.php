@@ -57,7 +57,8 @@ class Plugin extends PluginBase
     public $require = [ ];
 
     /**
-     * @inheritDoc
+     * Describe the LAIKA plugin in the October backend.
+     * @return array
      */
     public function pluginDetails()
     {
@@ -70,7 +71,8 @@ class Plugin extends PluginBase
     }
 
     /**
-     * @inheritDoc
+     * Register theme asset types and LAIKA services.
+     * @return void
      */
     public function register()
     {
@@ -124,7 +126,8 @@ class Plugin extends PluginBase
     }
 
     /**
-     * @inheritDoc
+     * Connect LAIKA to the CMS lifecycle, editor and Twig.
+     * @return void
      */
     public function boot()
     {
@@ -287,7 +290,7 @@ class Plugin extends PluginBase
     }
 
     /**
-     *
+     * Capture component state during page and AJAX execution.
      * @param ComponentBase $component
      * @return void
      */
@@ -358,7 +361,7 @@ class Plugin extends PluginBase
     }
 
     /**
-     *
+     * Enable Vue file loading and saving on CMS templates.
      * @param CmsCompoundObject $model
      * @return void
      */
@@ -511,7 +514,8 @@ class Plugin extends PluginBase
     }
 
     /**
-     * registerComponents
+     * Expose the LAIKA component to CMS templates.
+     * @return array
      */
     public function registerComponents()
     {

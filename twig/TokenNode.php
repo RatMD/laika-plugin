@@ -9,8 +9,10 @@ use Twig\Compiler;
 class TokenNode extends Node
 {
     /**
-     *
+     * Store the Twig tag name, source line and parameters.
      * @param int $lineno
+     * @param string $tagName
+     * @param array $params
      */
     public function __construct(int $lineno, string $tagName, array $params = [])
     {

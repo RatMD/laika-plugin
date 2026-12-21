@@ -9,10 +9,9 @@ use RatMD\Laika\Services\Shared;
 class LaikaFactory
 {
     /**
-     *
+     * Connect the shared property and document head services.
      * @param Shared $shared
      * @param Head $head
-     * @return void
      */
     public function __construct(
         protected readonly Shared $shared,
@@ -89,29 +88,53 @@ class LaikaFactory
         return $this->shared->flush();
     }
 
-
-
-
+    /**
+     * Register a meta tag in the document head.
+     * @param array $attrs
+     * @return Head
+     */
     public function meta(array $attrs)
     {
         return $this->head->meta($attrs);
     }
 
+    /**
+     * Register a link tag in the document head.
+     * @param array $attrs
+     * @return Head
+     */
     public function link(array $attrs)
     {
         return $this->head->link($attrs);
     }
 
+    /**
+     * Register an inline stylesheet.
+     * @param array $attrs
+     * @param string $content
+     * @return Head
+     */
     public function style(array $attrs, string $content)
     {
         return $this->head->style($attrs, $content);
     }
 
+    /**
+     * Register an external script.
+     * @param array $attrs
+     * @return Head
+     */
     public function script(array $attrs)
     {
         return $this->head->script($attrs);
     }
 
+    /**
+     * Register an inline script.
+     * @param array $attrs
+     * @param string $content
+     * @return Head
+     */
     public function inlineScript(array $attrs, string $content)
     {
         return $this->head->inlineScript($attrs, $content);

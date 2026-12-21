@@ -9,7 +9,8 @@ class ViteTokenParser extends AbstractTokenParser
 {
     /**
      * Parses a token and returns a node.
-     * @return PageNode
+     * @param Token $token
+     * @return TokenNode
      */
     public function parse(Token $token)
     {

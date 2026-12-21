@@ -5,7 +5,7 @@ namespace RatMD\Laika\Objects;
 use RatMD\Laika\Classes\VueCompoundObject;
 
 /**
- * @todo
+ * Represents a Vue layout stored in the theme's resources/layouts directory.
  */
 class Layout extends VueCompoundObject
 {

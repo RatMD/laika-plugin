@@ -14,7 +14,7 @@ use October\Rain\Support\Facades\Site;
 class LaikaController
 {
     /**
-     *
+     * Resolve an October link in the active site context.
      * @param Request $request
      * @return RedirectResponse
      */
@@ -71,7 +71,7 @@ class LaikaController
     }
 
     /**
-     *
+     * Render Markdown with the requested October filter.
      * @param Request $request
      * @return JsonResponse
      */

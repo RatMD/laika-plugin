@@ -9,7 +9,7 @@ class Indent
     use Macroable;
 
     /**
-     *
+     * Detect the indentation of the supplied text.
      * @param string $inner
      * @return string
      */
@@ -31,7 +31,7 @@ class Indent
     }
 
     /**
-     *
+     * Remove indentation from the supplied text.
      * @param string $text
      * @param string $indent
      * @return string
@@ -58,7 +58,7 @@ class Indent
     }
 
     /**
-     *
+     * Indent the lines of a source block.
      * @param string $text
      * @param string $indent
      * @return string
