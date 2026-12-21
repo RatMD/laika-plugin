@@ -1,52 +1,75 @@
 RatMD.Laika - A Vue3 Bridge for OctoberCMS
 ==========================================
 
+**LAIKA** lets you write October CMS pages, layouts and partials as Vue 3 single-file components.
+October handles the request, runs your PHP and prepares the page data. [laika.js](https://github.com/RatMD/laika.js)
+passes that data to Vue in the browser.
+
+Visit [laika.works](laika.works) for more details.
+
 > [!CAUTION]
-> This is an experimental OctoberCMS extension and may change at any time. Use it with care and
-> expect breaking changes.
+> Laika is experimental. Check for breaking changes before upgrading.
 
-**LAIKA** lets you build your entire OctoberCMS theme in Vue while still using everything October
-provides, including Components, Partials, Content blocks, and Snippets.
+## Features
 
-**LAIKA** is a lightweight bridge that lets OctoberCMS breathe the same modern frontend air as a
-Vite-powered Vue application. Instead of abandoning October’s native templating ecosystem, **LAIKA**
-brings Components, Content Blocks, and Snippets straight into the Vue runtime, where they behave
-like first-class citizens.
-
-It provides a familiar Inertia-style workflow, but without forcing you into a full SPA cage.
-Server-rendered October content and dynamic Vue components coexist, share data, and actually get
-along. **LAIKA** handles hydration, Vite bundling, and HMR so you can iterate instantly without
-losing the benefits of October’s CMS layer.
-
-In short: October keeps doing its thing, Vue keeps doing its thing, and **LAIKA** duct-tapes the two
-together so you can build modern interfaces without rewriting your entire project by still using
-the same OctoberCMS plugins.
-
-Inspired by [Inertia](https://github.com/inertiajs).
+- Define **routes and layouts** in the `<october>` block of a Vue file.
+- Write **PHP lifecycle methods and AJAX handlers** alongside the page that uses them.
+- Reuse **CMS components, partials and content blocks** in Vue templates.
+- Pass **page data** from October to Vue as component props.
+- Customise the **HTML document** with `layouts/vue-layout.htm` or `layouts/vue.htm`.
 
 ## Requirements
 
 - PHP 8.4+
-- OctoberCMS 4.2+
+- October CMS 4.2+ (Recommended: 4.4+)
+- A Vue 3 theme built with `@rat.md/laika`
 
 ## Installation
+
+From the root of your October CMS project, install the plugin:
 
 ```sh
 php artisan plugin:install RatMD.Laika
 ```
 
-We highly recommend testing the [LAIKA demonstration theme](https://github.com/ratmd/laika-demo-theme), which
-is based on the OctoberCMS demo-theme.
+For an existing Vue 3 theme, install [laika.js](https://github.com/RatMD/laika.js#installation)
+in the theme directory. To try a working example, use the [demo theme](https://github.com/RatMD/laika-demo-theme#installation).
 
-```sh
-php artisan theme:install RatMD.Laika
+## Usage
+
+In a theme configured with laika.js, create `pages/Hello.vue`:
+
+```vue
+<october>
+title = "Hello"
+url = "/hello"
+</october>
+
+<php>
+function onStart(): void
+{
+    $this['greeting'] = 'Hello from October!';
+}
+</php>
+
+<template>
+    <h1>{{ greeting }}</h1>
+</template>
+
+<script lang="ts" setup>
+defineProps<{ greeting: string }>();
+</script>
 ```
+
+October runs `onStart()` on the server. Declare `greeting` as a Vue prop so the template can read it.
 
 ## Documentation
 
-The documentation can be found on [docs.laika.works](https://docs.laika.works).
+See [Installing Laika](https://laika.works/docs/backend/getting-started) or [Create your first theme](https://laika.works/docs/first-theme).
 
 ## Copyright & License
 
 Published under the [MIT License](LICENSE.md). \
 Copyright © 2026 Sam <sam@rat.md> (https://rat.md)
+
+Inspired by [Inertia](https://github.com/inertiajs).
