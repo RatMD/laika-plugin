@@ -2,8 +2,6 @@
 
 namespace RatMD\Laika;
 
-use Cms;
-use Site as SiteManager;
 use Backend\Classes\Controller as BackendController;
 use Cms\Classes\CmsCompoundObject;
 use Cms\Classes\CmsController;
@@ -17,8 +15,8 @@ use Cms\Models\PageLookupItem;
 use Illuminate\Foundation\Vite;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Request;
+use October\Rain\Events\PriorityDispatcher;
 use October\Rain\Support\Facades\Event;
-use October\Rain\Support\Str;
 use RatMD\Laika\Classes\EditorExtension;
 use RatMD\Laika\Classes\LaikaFactory;
 use RatMD\Laika\Components\LaikaComponent;
@@ -204,7 +202,7 @@ class Plugin extends PluginBase
                         /** @var mixed $this */
                         if (str_ends_with($this->page->fileName, '.vue')) {
                             if (Request::header('X-Laika', '0') != '1') {
-                                $this->layout = VueLayout::createDefaultLayout();
+                                $this->layout = VueLayout::resolve($controller->getTheme());
                             } else {
                                 $this->layout->markup = "<div></div>";
                             }
@@ -239,41 +237,28 @@ class Plugin extends PluginBase
             }
         );
 
-        // Resolve .vue lookups
-        Event::listen(
+        // Normalize Vue filenames before October resolves CMS and Tailor links.
+        /** @var PriorityDispatcher $dispatcher */
+        $dispatcher = Event::getFacadeRoot();
+        $dispatcher->listen(
             'cms.pageLookup.resolveItem',
-            function (string $type, PageLookupItem $item, string $currentUrl, CmsTheme $theme) {
-                if ($item->type !== 'cms-page' || !$item->reference) {
-                    return null;
+            function (string $type, PageLookupItem $item, string $currentUrl, CmsTheme $theme): void {
+                $field = $type === 'cms-page' ? 'reference' : 'cms_page';
+                $reference = $item->{$field};
+                if (!$reference || str_contains($reference, '.')) {
+                    return;
                 }
 
-                $vueReference = Str::ucfirst($item->reference) . '.vue';
-                $page = CmsPage::loadCached($theme, $vueReference);
-                $pageUrl = Cms::pageUrl($vueReference, []);
-
-                $result = [];
-                $result['url'] = $pageUrl;
-                $result['isActive'] = false;
-                $result['mtime'] = $page ? $page->mtime : null;
-
-                if ($item->sites) {
-                    $sites = [];
-                    if (SiteManager::hasMultiSite()) {
-                        foreach (SiteManager::listEnabled() as $site) {
-                            $sites[] = [
-                                'url' => Cms::siteUrl($page, $site),
-                                'id' => $site->id,
-                                'code' => $site->code,
-                                'locale' => $site->hard_locale,
-                            ];
+                foreach (CmsPage::listInTheme($theme, true) as $page) {
+                    if (strcasecmp($page->getBaseFileName(), $reference) === 0) {
+                        if (str_ends_with($page->getFileName(), '.vue')) {
+                            $item->{$field} = $page->getFileName();
                         }
+                        return;
                     }
-
-                    $result['sites'] = $sites;
                 }
-
-                return $result;
-            }
+            },
+            100
         );
 
         // Register Editor Extension

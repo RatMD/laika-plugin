@@ -11,12 +11,35 @@ use Cms\Classes\Theme as CmsTheme;
 class VueLayout extends CmsLayout
 {
     /**
-     * Create the HTML shell for a Vue page.
-     * @return static
+     * Prefer both local layout names before October looks in the parent theme.
      */
-    static public function createDefaultLayout()
+    public static function resolve(CmsTheme $theme): CmsLayout
     {
-        $layout = self::inTheme(CmsTheme::getActiveTheme());
+        $local = $inherited = [];
+        foreach (['vue-layout.htm', 'vue.htm'] as $fileName) {
+            if ($theme->useParentAsset('layouts/' . $fileName)) {
+                $inherited[] = $fileName;
+            } else {
+                $local[] = $fileName;
+            }
+        }
+
+        foreach ([...$local, ...$inherited] as $fileName) {
+            $layout = CmsLayout::loadCached($theme, $fileName);
+            if ($layout !== null) {
+                return $layout;
+            }
+        }
+
+        return self::createDefaultLayout($theme);
+    }
+
+    /**
+     * Create the built-in HTML shell when no theme layout is available.
+     */
+    public static function createDefaultLayout(?CmsTheme $theme = null): self
+    {
+        $layout = self::inTheme($theme ?? CmsTheme::getActiveTheme());
         $layout->markup = <<<HTML
 <!DOCTYPE html>
 <html lang="{{ this.locale }}" class="no-js">

@@ -294,18 +294,20 @@ class ComponentsValue implements PayloadProvider
                             $inArray = false;
 
                             array_walk($values, function ($val) use (&$args, &$inArray, &$params) {
-                                if (str_starts_with($val, '$')) {
-                                    $key = substr($val, 1);
-                                    $val = $params[$key] = $params[$key] ?? Request::query($key, null);
-                                }
-
                                 if (str_starts_with($val, '[')) {
                                     $val = substr($val, 1);
                                     $args[] = [];
                                     $inArray = true;
                                 }
-                                if (str_ends_with($val, ']')) {
+                                $endsArray = $inArray && str_ends_with($val, ']');
+                                if ($endsArray) {
                                     $val = substr($val, 0, -1);
+                                }
+
+                                if (str_starts_with($val, '$')) {
+                                    $key = substr($val, 1);
+                                    $value = $params[$key] ?? Request::query($key, '');
+                                    $val = $params[$key] = is_scalar($value) ? $value : '';
                                 }
 
                                 if ($inArray) {
@@ -314,7 +316,7 @@ class ComponentsValue implements PayloadProvider
                                     $args[] = $val;
                                 }
 
-                                if (str_ends_with($val, ']')) {
+                                if ($endsArray) {
                                     $inArray = false;
                                 }
                             });
@@ -374,6 +376,10 @@ class ComponentsValue implements PayloadProvider
             $vars = $object->methodExists('getPageVars') ? ($object->getPageVars() ?? []) : [];
             return is_array($vars) ? $vars : (array) $vars;
         } catch (\Throwable $exc) {
+            if (app()->hasDebugModeEnabled() && !app()->isProduction()) {
+                throw $exc;
+            }
+
             report($exc);
             return [];
         }

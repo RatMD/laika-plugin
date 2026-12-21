@@ -79,15 +79,27 @@ class OctoberValue implements PayloadProvider
                     trim($page->getBaseFileName(), '/\\')
                 );
                 $name = Str::lower($identifier);
-                $pattern = (string) (
-                    ($site ? $page->getTranslatableUrl($site) : null) ?: ($page->url ?? '')
-                );
+                $pattern = (string) ($page->url ?? '');
+                if ($site) {
+                    try {
+                        $translated = $page->methodExists('getTranslatableUrl')
+                            ? $page->getTranslatableUrl($site)
+                            : \October\Rain\Support\Facades\Event::fire(
+                                'cms.sitePicker.overridePattern', [$page, $pattern, $site, $site], true
+                            );
+                        $pattern = $translated ?: $pattern;
+                    } catch (\Throwable $error) {
+                        report($error);
+                    }
+                }
 
                 // Export the public route pattern for the active site while preserving dynamic route placeholders.
                 if ($site && $pattern !== '') {
                     $pattern = '/' . ltrim($site->attachRoutePrefix($pattern), '/');
                 }
 
+                // Strip constraints only from client-side URL templates.
+                $pattern = preg_replace('~(:[\w]+\*?)\|[^/]+~', '$1', $pattern);
                 if ($name && $pattern) {
                     $entries[] = [
                         'name' => $name,
@@ -120,7 +132,7 @@ class OctoberValue implements PayloadProvider
                 }
             }
         } catch (\Throwable $exc) {
-            $pages = [];
+            report($exc);
         }
 
         $result = [

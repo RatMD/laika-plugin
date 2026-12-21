@@ -2,7 +2,12 @@ RatMD.Laika / Changelog
 =======================
 
 ## Version 0.1.2 (Alpha)
-- Update: Minor changes.
+- Add: Support custom Vue HTML shells in `layouts/vue-layout.htm` or `layouts/vue.htm`, with parent theme and built-in fallbacks.
+- Update: Type the October priority dispatcher for page lookups.
+- Update: Surface component exceptions in non-production debug mode.
+- Fix: Resolve nested Vue pages in CMS menus and Tailor links.
+- Fix: Preserve page URLs when translations are unavailable and strip route constraints from client URLs.
+- Fix: Parse collection argument lists separately from search input.
 - Fix: Add the required Composer installer dependency.
 - Fix: Resolve translations using the active October site locale.
 - Fix: Resolve links with a secure, request-scoped active site context.
