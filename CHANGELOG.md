@@ -1,6 +1,10 @@
 RatMD.Laika / Changelog
 =======================
 
+## Version 0.1.4 (Alpha)
+- Add: Mark Vue routes with a vue flag in october.pages for optional link interception in laika.js.
+- Update: Share route metadata between canonical page names and their unique aliases.
+
 ## Version 0.1.3 (Alpha)
 - Fix: Allow Composer Installers 2.x alongside 1.x.
 

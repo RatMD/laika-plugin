@@ -105,13 +105,14 @@ class OctoberValue implements PayloadProvider
                         'name' => $name,
                         'alias' => $this->pageAlias($identifier),
                         'pattern' => $pattern,
+                        'vue' => str_ends_with($page->getFileName(), '.vue'),
                     ];
                 }
             }
 
             // Canonical October page identifiers always win.
             foreach ($entries as $entry) {
-                $pages[$entry['name']] = ['pattern' => $entry['pattern']];
+                $pages[$entry['name']] = ['pattern' => $entry['pattern'], 'vue' => $entry['vue']];
             }
 
             // Add aliases only when they are unique and do not shadow a canonical page identifier.
@@ -123,12 +124,12 @@ class OctoberValue implements PayloadProvider
                     continue;
                 }
 
-                $aliases[$alias] = array_key_exists($alias, $aliases) ? null : $entry['pattern'];
+                $aliases[$alias] = array_key_exists($alias, $aliases) ? null : $entry['name'];
             }
 
-            foreach ($aliases as $alias => $pattern) {
-                if ($pattern !== null) {
-                    $pages[$alias] = ['pattern' => $pattern];
+            foreach ($aliases as $alias => $canonical) {
+                if ($canonical !== null) {
+                    $pages[$alias] = $pages[$canonical];
                 }
             }
         } catch (\Throwable $exc) {

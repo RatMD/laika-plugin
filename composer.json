@@ -1,7 +1,7 @@
 {
     "name": "ratmd/laika-plugin",
     "type": "october-plugin",
-    "version": "0.1.3",
+    "version": "0.1.4",
     "description": "An Inertia.js-inspired plugin that brings Vue3 SFCs to OctoberCMS, connecting your PHP backend with a modern Vue frontend.",
     "keywords": [
         "october",
@@ -9,20 +9,28 @@
         "bridge",
         "vue"
     ],
-    "homepage": "https://octobercms.com/plugin/ratmd-laika",
+    "homepage": "https://laika.works",
     "license": "MIT",
     "authors": [
         {
             "name": "Sam",
             "email": "sam@rat.md",
+            "homepage": "https://rat.md",
             "role": "Developer"
         }
     ],
     "support": {
         "email": "info@rat.md",
-        "issues": "https://www.github.com/RatMD/laika-plugin/issues",
-        "source": "https://www.github.com/RatMD/laika-plugin"
+        "docs": "https://laika.works",
+        "source": "https://www.github.com/RatMD/laika-plugin",
+        "issues": "https://www.github.com/RatMD/laika-plugin/issues"
     },
+    "funding": [
+        {
+            "type": "buymeacoffee",
+            "url": "https://buymeacoff.ee/ratmd"
+        }
+    ],
     "minimum-stability": "dev",
     "prefer-stable": true,
     "require": {

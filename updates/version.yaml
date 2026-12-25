@@ -18,4 +18,9 @@ v0.1.2:
     - "Fix: Resolve translations using the active October site locale."
     - "Fix: Resolve links with a secure, request-scoped active site context."
 v0.1.3:
+    - "Minor Fix"
     - "Fix: Allow Composer Installers 2.x alongside 1.x."
+v0.1.4:
+    - "Minor Changes"
+    - "Add: Mark Vue routes with a vue flag in october.pages for optional link interception in laika.js."
+    - "Update: Share route metadata between canonical page names and their unique aliases."
