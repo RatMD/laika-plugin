@@ -30,9 +30,16 @@ class LaikaComponent extends ComponentBase
      * Return the component settings exposed by the inspector.
      * @return array
      */
-    public function defineProperties()
+    public function defineProperties(): array
     {
-        return [];
+        return [
+            'noCache' => [
+                'title' => 'Disable HTTP caching',
+                'description' => 'Send private, no-store for this page or all pages using this layout.',
+                'type' => 'checkbox',
+                'default' => false,
+            ],
+        ];
     }
 
     /**

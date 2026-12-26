@@ -45,6 +45,9 @@ class PageValue implements PayloadProvider
     public function toPayload(?array $only = null): mixed
     {
         $result = [];
+        if ($only) {
+            $only = array_keys(Context::groupPaths($only));
+        }
 
         // Page ID
         if (empty($only) || in_array('id', $only)) {
@@ -67,7 +70,7 @@ class PageValue implements PayloadProvider
         }
 
         // Page properties
-        if (empty($only) || in_array('props', $only)) {
+        if ($this->context->needs('page.props')) {
             $result['props'] = $this->collectProperties();
         }
 
@@ -168,11 +171,13 @@ class PageValue implements PayloadProvider
     protected function collectProperties(): array
     {
         $pageObject = $this->context->controller?->getPageObject();
-        if (!$pageObject) {
-            return [];
+        $props = [];
+        foreach ($this->context->props + (array) ($pageObject->vars ?? []) as $key => $value) {
+            if ($this->context->needs('page.props.'.$key)) {
+                $props[$key] = array_key_exists($key, $this->context->props) ? value($value) : $value;
+            }
         }
-
-        return (array) ($pageObject->vars ?? []);
+        return $props;
     }
 
     /**

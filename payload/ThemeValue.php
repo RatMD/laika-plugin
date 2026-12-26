@@ -5,6 +5,7 @@ namespace RatMD\Laika\Payload;
 use RatMD\Laika\Contracts\PayloadProvider;
 use RatMD\Laika\Enums\PayloadMode;
 use RatMD\Laika\Services\Context;
+use RatMD\Laika\Support\ThemeOptions;
 
 /**
  * Current theme details.
@@ -43,36 +44,13 @@ class ThemeValue implements PayloadProvider
             'author'        => $themeConfig['author'] ?? null,
             'authorCode'    => $themeConfig['authorCode'] ?? null,
             'code'          => $themeConfig['code'] ?? null,
-            'options'       => $this->collectThemeOptions(),
+            'options'       => $this->context->theme ? ThemeOptions::values($this->context->theme) : [],
         ];
 
         if (is_array($only)) {
-            $result = array_intersect_key($result, array_flip($only));
+            $result = array_intersect_key($result, Context::groupPaths($only));
         }
 
-        return $result;
-    }
-
-    /**
-     * Collect available theme options.
-     * @return array
-     */
-    protected function collectThemeOptions(): array
-    {
-        if (empty($this->context->theme) || empty($this->context->thisVar)) {
-            return [];
-        }
-
-        $formConfig = $this->context->theme->getFormConfig();
-        if (empty($formConfig) || !array_key_exists('fields', $formConfig)) {
-            return [];
-        }
-
-        $keys = array_keys($formConfig['fields']);
-        $result = [];
-        foreach ($keys AS $key) {
-            $result[$key] = $this->context->thisVar['theme']->{$key} ?? null;
-        }
         return $result;
     }
 }

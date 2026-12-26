@@ -1,0 +1,12 @@
+name: Laika Test
+description: Isolated Laika integration fixtures.
+author: RatMD
+form:
+    tabs:
+        fields:
+            limit:
+                type: number
+                default: 2
+            secret:
+                type: password
+                default: private

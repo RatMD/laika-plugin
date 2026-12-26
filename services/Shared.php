@@ -32,48 +32,17 @@ class Shared implements PartialArrayable
         $context = app(Context::class);
 
         foreach ($this->entries as $key => $entry) {
-            if ($entry->mode === PayloadMode::ONCE && $context->isPartialRequest()) {
+            if ($entry->mode === PayloadMode::ONCE && !$only && !$context->isRequired('shared')) {
                 continue;
             }
-            if ($only && !$this->pathRequested($key, $only)) {
+            $paths = Context::selection($key, $only ?: null);
+            if ($paths === [] || !$entry->include()) {
                 continue;
             }
-
-            if (!$entry->include()) {
-                continue;
-            }
-
-            Arr::set($result, $key, $entry->resolve());
+            Arr::set($result, $key, $entry->resolve($paths));
         }
 
         return $result;
-    }
-
-    /**
-     * Check whether a shared key belongs to the requested paths.
-     * @param string $key
-     * @param string[] $only
-     * @return bool
-     */
-    protected function pathRequested(string $key, array $only): bool
-    {
-        foreach ($only as $p) {
-            $p = trim($p);
-            if ($p === '') {
-                continue;
-            }
-
-            if ($key === $p) {
-                return true;
-            }
-            if (str_starts_with($key, $p . '.')) {
-                return true;
-            }
-            if (str_starts_with($p, $key . '.')) {
-                return true;
-            }
-        }
-        return false;
     }
 
     /**

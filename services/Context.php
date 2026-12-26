@@ -20,7 +20,7 @@ class Context
      * @param array $context
      * @return static
      */
-    static public function createFromTwigContext(array $context)
+    static public function createFromTwigContext(array $context): static
     {
         return new static(
             thisVar: Arr::get($context, 'this'),
@@ -37,11 +37,11 @@ class Context
      * @param Page|null $page
      * @return static
      */
-    static public function createFromController(Controller $controller, ?Page $page = null)
+    static public function createFromController(Controller $controller, ?Page $page = null): static
     {
         $layout = null;
         if (!empty($page)) {
-            $layout = Layout::load($controller->getTheme(), $page->layout);
+            $layout = $controller->vars['this']['layout'] ?? $controller->getLayout();
         }
 
         return new static(
@@ -52,10 +52,62 @@ class Context
     }
 
     /**
+     * Group one level at a time. A whole branch takes precedence over all its children.
+     * @param array $paths 
+     * @return array 
+     */
+    static public function groupPaths(array $paths): array
+    {
+        $map = [];
+        foreach ($paths as $path) {
+            $path = trim($path);
+            if ($path === '' || preg_match('/(^|\.)(__proto__|constructor|prototype)(\.|$)|[\x00-\x20]|\.\.|^\.|\.$/', $path)) {
+                continue;
+            }
+            [$root, $rest] = array_pad(explode('.', $path, 2), 2, null);
+            if ($rest === null) {
+                $map[$root] = null;
+            } elseif (!array_key_exists($root, $map) || $map[$root] !== null) {
+                $map[$root][] = $rest;
+            }
+        }
+        return $map;
+    }
+
+    /**
+     * Return null for the full branch, an empty array for no match, or relative child paths. 
+     * @param string $branch 
+     * @param null|array $paths 
+     * @return null|array 
+     */
+    static public function selection(string $branch, ?array $paths): ?array
+    {
+        if ($paths === null) {
+            return null;
+        }
+        $children = [];
+        foreach ($paths as $path) {
+            if ($branch === $path || str_starts_with($branch, $path.'.')) {
+                return null;
+            }
+            if (str_starts_with($path, $branch.'.')) {
+                $children[] = substr($path, strlen($branch) + 1);
+            }
+        }
+        return $children;
+    }
+
+    /**
      * Cache required keys
      * @var null|array
      */
     protected ?array $requiredKeysCache = null;
+
+    /**
+     * Deferred page values live only for this CMS context.
+     * @var array
+     */
+    public array $props = [];
 
     /**
      * Capture the CMS objects for the current request.
@@ -86,9 +138,7 @@ class Context
         if (empty($theme) && !empty($controller)) {
             $this->theme = $controller->getTheme();
         }
-        if (empty($theme)) {
-            $this->theme = Theme::getActiveTheme();
-        }
+        $this->theme ??= Theme::getActiveTheme();
         if (empty($site)) {
             $this->site = Site::getActiveSite();
         }
@@ -111,7 +161,7 @@ class Context
      * Check whether the request needs the full payload.
      * @return bool
      */
-    public function isFullRequest()
+    public function isFullRequest(): bool
     {
         return !$this->isPartialRequest();
     }
@@ -124,7 +174,7 @@ class Context
     public function isRequired(string $rootKey): bool
     {
         if ($this->isPartialRequest()) {
-            return in_array($rootKey, array_keys($this->requiredKeys()));
+            return array_key_exists($rootKey, $this->requiredKeys());
         } else {
             return true;
         }
@@ -141,78 +191,70 @@ class Context
                 return $this->requiredKeysCache;
             }
 
-            // X-Laika-Only (supports dot-paths)
-            $onlyHeader = (string) Request::header('X-Laika-Only', '');
-            $onlyKeys = empty(trim($onlyHeader)) ? [] : array_values(
-                array_filter(array_map('trim', explode(',', $onlyHeader)))
-            );
-            $onlyMap = !empty($onlyKeys) ? $this->buildKeysMap($onlyKeys) : [];
+            $paths = explode(',', Request::header('X-Laika-Only', '').','.Request::header('X-Laika-Require', ''));
+            return $this->requiredKeysCache = self::groupPaths($paths);
+        }
+        return null;
+    }
 
-            // X-Laika-Require (supports root keys only)
-            $requireHeader = (string) Request::header('X-Laika-Require', '');
-            $requireKeys = empty(trim($requireHeader)) ? [] : array_values(
-                array_filter(array_map('trim', explode(',', $requireHeader)))
-            );
+    /**
+     * Check either side of a branch, e.g. requesting page also needs page.props.
+     * @param string $path 
+     * @return bool 
+     */
+    public function needs(string $path): bool
+    {
+        $keys = $this->requiredKeys();
+        if (!$keys) {
+            return true;
+        }
 
-            if (!empty($requireKeys)) {
-                foreach ($requireKeys as $key) {
-                    $onlyMap[$key] = $onlyMap[$key] ?? null;
+        [$root, $rest] = array_pad(explode('.', $path, 2), 2, null);
+        if (!array_key_exists($root, $keys)) {
+            return false;
+        } else {
+            return $rest === null || self::selection($rest, $keys[$root]) !== [];
+        }
+    }
+
+    /**
+     * Patch complete props (including lists and paginators), never individual array indices.
+     * @param array $payload 
+     * @return array 
+     */
+    public function responsePaths(array $payload): array
+    {
+        $keys = $this->requiredKeys();
+        $paths = [];
+        foreach ($payload as $root => $value) {
+            if (!isset($keys[$root])) {
+                $paths[] = $root;
+                continue;
+            }
+
+            foreach ($keys[$root] as $key) {
+                $parts = explode('.', $key);
+                $depth = match ($root) {
+                    'components' => ($parts[1] ?? '') === 'props' ? 3 : 2,
+                    'page' => $parts[0] === 'props' ? 2 : 1,
+                    'shared' => count($parts),
+                    default => 1,
+                };
+
+                $path = implode('.', array_slice($parts, 0, $depth));
+                if (is_array($value) && Arr::has($value, $path)) {
+                    $paths[] = $root.'.'.$path;
                 }
             }
-
-            // Return result
-            return $this->requiredKeysCache = $onlyMap;
-        } else {
-            return null;
         }
+        return array_values(array_unique($paths));
     }
 
     /**
-     * Group dot-separated paths by their first segment.
-     * @param string[] $paths
-     * @return array
-     */
-    protected function buildKeysMap(array $paths): array
-    {
-        $map = [];
-
-        foreach ($paths as $path) {
-            $path = trim($path);
-            if ($path === '') {
-                continue;
-            }
-
-            $parts = explode('.', $path, 2);
-            $root = $parts[0];
-            $rest = $parts[1] ?? null;
-
-            if ($rest === null || $rest === '') {
-                $map[$root] = null;
-                continue;
-            }
-
-            if (array_key_exists($root, $map) && $map[$root] === null) {
-                continue;
-            }
-
-            $map[$root] ??= [];
-            $map[$root][] = $rest;
-        }
-
-        foreach ($map as $key => $val) {
-            if (is_array($val)) {
-                $map[$key] = array_values(array_unique($val));
-            }
-        }
-
-        return $map;
-    }
-
-    /**
-     * Get property or method return from an object.
-     * @param mixed $object
-     * @param string|string[] $prop
-     * @return mixed
+     * Read a CMS property or its getter.
+     * @param mixed $object 
+     * @param string|array $prop 
+     * @return mixed 
      */
     protected function getObjectProperty(mixed $object, string|array $prop): mixed
     {

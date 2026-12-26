@@ -3,6 +3,7 @@
 namespace RatMD\Laika\Http\Middleware;
 
 use Illuminate\Http\Request;
+use RatMD\Laika\Laika;
 use RatMD\Laika\Services\ContextResolver;
 use RatMD\Laika\Services\Payload;
 use Symfony\Component\HttpFoundation\Response;
@@ -49,6 +50,10 @@ class LaikaTokenMiddleware
         $isAjaxResponse = $response instanceof Response && $response->headers->has('X-AJAX-RESPONSE');
         if ($isLaikaRequest && $isAjaxResponse && app(ContextResolver::class)->has()) {
             $this->appendLaikaPayload($response);
+        }
+
+        if (Laika::isNoCache()) {
+            $response->headers->set('Cache-Control', 'private, no-store');
         }
 
         return $response;

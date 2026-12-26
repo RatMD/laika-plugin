@@ -54,75 +54,12 @@ class Responder
 
         // Laika Response
         $payload = $this->payload->toArray();
-
-        if ($this->request->hasHeader('X-Laika-Require') || $this->request->hasHeader('X-Laika-Only')) {
-            $only = $this->flattenLeafKeys($payload);
-        } else {
-            $only = array_keys($payload);
-        }
-
+        $only = $resolver->get()->responsePaths($payload);
         return response()->json($payload, 200, [
-            'Vary'          => 'X-Laika',
+            'Vary'          => 'X-Laika, X-Laika-Only, X-Laika-Require, X-Laika-Force',
             'X-Laika'       => '1',
             'X-Laika-Only'  => implode(',', $only),
         ]);
-    }
-
-    /**
-     * Flatten to leaf dot-keys only (no intermediate nodes).
-     * @param array $data
-     * @param string $prefix
-     * @return array
-     */
-    protected function flattenLeafKeys(array $data, string $prefix = ''): array
-    {
-        $keys = [];
-
-        foreach ($data as $key => $value) {
-            $path = $prefix === '' ? (string) $key : $prefix . '.' . $key;
-
-            if (is_array($value)) {
-                if ($value === []) {
-                    $keys[] = $path;
-                    continue;
-                }
-
-                $childKeys = $this->flattenLeafKeys($value, $path);
-                if (empty($childKeys)) {
-                    $keys[] = $path;
-                } else {
-                    $keys = array_merge($keys, $childKeys);
-                }
-
-                continue;
-            }
-
-            $keys[] = $path;
-        }
-
-        return $keys;
-    }
-
-    /**
-     * List all nested keys in dot notation, including parent keys.
-     * @param array $data
-     * @param string $prefix
-     * @return array
-     */
-    protected function flattenDotKeys(array $data, string $prefix = ''): array
-    {
-        $keys = [];
-
-        foreach ($data as $key => $value) {
-            $path = $prefix === '' ? (string)$key : $prefix . '.' . $key;
-            $keys[] = $path;
-
-            if (is_array($value)) {
-                $keys = array_merge($keys, $this->flattenDotKeys($value, $path));
-            }
-        }
-
-        return $keys;
     }
 
     /**

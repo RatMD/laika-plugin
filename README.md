@@ -1,3 +1,5 @@
+[![LAIKA Logo](./.github/logo.png)](https://laika.works)
+
 RatMD.Laika - A Vue3 Bridge for OctoberCMS
 ==========================================
 
@@ -66,6 +68,15 @@ defineProps<{ greeting: string }>();
 ```
 
 October runs `onStart()` on the server. Declare `greeting` as a Vue prop so the template can read it.
+
+## Testing
+
+Run the suite from your October CMS project root with Pest 4 and SQLite enabled. The tests use a 
+small fixture theme and an in-memory database.
+
+```sh
+php artisan plugin:test RatMD.Laika
+```
 
 ## Documentation
 

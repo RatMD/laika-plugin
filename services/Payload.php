@@ -25,7 +25,7 @@ class Payload implements Arrayable
      * @param string $class
      * @return void
      */
-    public function register(string $key, string $class)
+    public function register(string $key, string $class): void
     {
         $this->entries[$key] = $class;
     }
@@ -39,25 +39,17 @@ class Payload implements Arrayable
         $context = app(Context::class);
 
         $result = [];
+        $keys = $context->requiredKeys();
         foreach ($this->entries as $key => $class) {
-            $keys = $context->requiredKeys();
-            $full = $context->isFullRequest();
-
-            /** @var PayloadProvider $entry */
-            $entry = app($class);
-
-            // Explicit partial reloads only include requested root keys.
-            if (!$full && !empty($keys) && !array_key_exists($key, $keys)) {
+            if ($keys && !array_key_exists($key, $keys)) {
                 continue;
             }
-
-            // Skippable Keys
+            $entry = app($class);
             if ($entry->getMode() === PayloadMode::ONCE && !$context->isRequired($key)) {
                 continue;
             }
 
-            // Store
-            $only = $full ? null : ($keys[$key] ?? null);
+            $only = $keys[$key] ?? null;
             $result[$key] = $entry->toPayload($only);
         }
 

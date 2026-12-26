@@ -1,0 +1,7 @@
+uuid: 9d494b26-49ef-4efb-9502-03eaeae0802f
+handle: LaikaTest\Category
+type: entry
+name: Test category
+fields:
+    internal_note:
+        label: Internal note

@@ -19,6 +19,11 @@ class ContextResolver
      */
     public function set(Context $context): void
     {
+        // Twig enriches the controller context after page hooks have registered deferred props.
+        if ($this->current && $this->current->controller === $context->controller &&
+            $this->current->page === $context->page) {
+            $context->props += $this->current->props;
+        }
         $this->current = $context;
     }
 

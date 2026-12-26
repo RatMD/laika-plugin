@@ -1,0 +1,12 @@
+uuid: 2a104133-dcf7-4e31-b66f-60b0d6df4a77
+handle: LaikaTest\Post
+type: stream
+name: Test post
+fields:
+    internal_note:
+        label: Internal note
+    category:
+        label: Category
+        type: entries
+        source: LaikaTest\Category
+        maxItems: 1

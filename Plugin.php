@@ -2,27 +2,21 @@
 
 namespace RatMD\Laika;
 
-use Backend\Classes\Controller as BackendController;
-use Cms\Classes\CmsCompoundObject;
 use Cms\Classes\CmsController;
 use Cms\Classes\ComponentBase;
-use Cms\Classes\Controller;
 use Cms\Classes\Layout as CmsLayout;
 use Cms\Classes\Page as CmsPage;
 use Cms\Classes\Partial as CmsPartial;
 use Cms\Classes\Theme as CmsTheme;
-use Cms\Models\PageLookupItem;
 use Illuminate\Foundation\Vite;
 use Illuminate\Support\Facades\Config;
-use Illuminate\Support\Facades\Request;
 use October\Rain\Events\PriorityDispatcher;
 use October\Rain\Support\Facades\Event;
-use RatMD\Laika\Classes\EditorExtension;
 use RatMD\Laika\Classes\LaikaFactory;
 use RatMD\Laika\Components\LaikaComponent;
+use RatMD\Laika\Concerns\LaikaEventListeners;
+use RatMD\Laika\Concerns\LaikaExtendComponents;
 use RatMD\Laika\Http\Middleware\LaikaTokenMiddleware;
-use RatMD\Laika\Http\Responder;
-use RatMD\Laika\Objects\VueLayout;
 use RatMD\Laika\Payload\ComponentsValue;
 use RatMD\Laika\Payload\OctoberValue;
 use RatMD\Laika\Payload\PageValue;
@@ -37,10 +31,7 @@ use RatMD\Laika\Services\Head;
 use RatMD\Laika\Services\Payload;
 use RatMD\Laika\Services\Placeholders;
 use RatMD\Laika\Services\Shared;
-use RatMD\Laika\Support\SFC;
-use RatMD\Laika\Twig\Extension;
 use System\Classes\PluginBase;
-use Twig\Environment;
 
 /**
  * Plugin Information File
@@ -48,6 +39,9 @@ use Twig\Environment;
  */
 class Plugin extends PluginBase
 {
+    use LaikaEventListeners;
+    use LaikaExtendComponents;
+
     /**
      * Required plugin dependencies.
      * @var array
@@ -61,7 +55,7 @@ class Plugin extends PluginBase
     public function pluginDetails()
     {
         return [
-            'name'          => 'Laika',
+            'name'          => 'Laika by rat.md',
             'description'   => 'ratmd.laika::lang.plugin.description',
             'author'        => 'rat.md',
             'icon'          => 'icon-paw'
@@ -96,13 +90,11 @@ class Plugin extends PluginBase
 
         $this->app->singleton(Vite::class, function () {
             $theme = CmsTheme::getActiveTheme();
-
             if ($theme === null) {
                 throw new \LogicException('Unable to configure Vite without an active CMS theme.');
             }
 
             $buildPath = $theme->getPath() . '/assets/build';
-
             if (!is_dir($buildPath) && $theme->hasParentTheme()) {
                 $parentTheme = $theme->getParentTheme();
                 $parentBuildPath = $parentTheme?->getPath() . '/assets/build';
@@ -118,7 +110,6 @@ class Plugin extends PluginBase
             $vite->useManifestFilename('.vite/manifest.json');
             $vite->useBuildDirectory("themes/{$dirName}/assets/build");
             $vite->useHotFile(themes_path("{$dirName}/assets/.hot"));
-
             return $vite;
         });
     }
@@ -127,7 +118,7 @@ class Plugin extends PluginBase
      * Connect LAIKA to the CMS lifecycle, editor and Twig.
      * @return void
      */
-    public function boot()
+    public function boot(): void
     {
         /** @var Payload $payload */
         $payload = app(Payload::class);
@@ -152,350 +143,24 @@ class Plugin extends PluginBase
         });
 
         // Extend Core Classes
-        ComponentBase::extend(fn (ComponentBase $component) => $this->extendComponentBase($component));
-        CmsLayout::extend(fn (CmsLayout $layout) => $this->extendCmsCompoundObjects($layout));
-        CmsPage::extend(fn (CmsPage $page) => $this->extendCmsCompoundObjects($page));
-        CmsPartial::extend(fn (CmsPartial $partial) => $this->extendCmsCompoundObjects($partial));
+        ComponentBase::extend($this->extendComponentBase(...));
+        CmsLayout::extend($this->extendCmsCompoundObjects(...));
+        CmsPage::extend($this->extendCmsCompoundObjects(...));
+        CmsPartial::extend($this->extendCmsCompoundObjects(...));
 
-        // Register custom TWIG extension
-        Event::listen('cms.extendTwig', function (Environment $twig) {
-            $twig->addExtension(new Extension);
-        });
+        Event::listen('backend.page.beforeDisplay', $this->onBackendPageBeforeDisplay(...));
+        Event::listen('cms.extendTwig', $this->onCmsExtendTwig(...));
+        Event::listen('cms.ajax.beforeRunHandler', $this->onCmsAjaxBeforeRunHandler(...));
+        Event::listen('cms.page.initComponents', $this->onCmsPageInitComponents(...));
+        Event::listen('cms.page.end', $this->onCmsPageEnd(...));
+        Event::listen('cms.page.init', $this->onCmsPageInit(...));
+        Event::listen('cms.page.beforeRenderPage', $this->onCmsPageBeforeRenderPage(...));
+        Event::listen('cms.page.display', $this->onCmsPageDisplay(...));
+        Event::listen('editor.extension.register', $this->onEditorExtensionRegister(...));
 
-        // Provide a context-aware partial/content renderer for Vue pages.
-        Event::listen('cms.ajax.beforeRunHandler', function (Controller $controller, string $handler) {
-            if ($handler === 'onLaikaRenderPartial') {
-                $name = trim((string) request()->input('name', ''));
-                abort_unless(CmsPartial::validateRequestName($name), 422, 'Invalid partial name.');
-
-                $parameters = request()->input('parameters', []);
-                abort_unless(is_array($parameters), 422, 'Invalid partial parameters.');
-
-                return ajax()->data([
-                    'html' => $controller->renderPartial($name, $parameters),
-                ]);
-            }
-
-            if ($handler === 'onLaikaRenderContent') {
-                $name = trim((string) request()->input('name', ''));
-                abort_if($name === '' || str_contains($name, '..'), 422, 'Invalid content name.');
-
-                $parameters = request()->input('parameters', []);
-                abort_unless(is_array($parameters), 422, 'Invalid content parameters.');
-
-                return ajax()->data([
-                    'html' => $controller->renderContent($name, $parameters),
-                ]);
-            }
-
-            return null;
-        });
-
-        // Inject static Vue Layout
-        Event::listen(
-            'cms.page.init',
-            function (Controller $controller, string $url, ?CmsPage $page = null) {
-                app(ContextResolver::class)->set(Context::createFromController($controller, $page));
-
-                \Closure::bind(
-                    function () use ($controller) {
-                        /** @var mixed $this */
-                        if (str_ends_with($this->page->fileName, '.vue')) {
-                            if (Request::header('X-Laika', '0') != '1') {
-                                $this->layout = VueLayout::resolve($controller->getTheme());
-                            } else {
-                                $this->layout->markup = "<div></div>";
-                            }
-                        }
-                        if (str_ends_with($this->page->fileName, '.vue')) {
-                            $this->page->content = '';
-                        }
-                    },
-                    $controller,
-                    Controller::class
-                )->call($controller);
-            }
-        );
-
-        // Render empty page on .vue files
-        Event::listen(
-            'cms.page.beforeRenderPage',
-            function (Controller $controller, CmsPage $page) {
-                if (str_ends_with($page->fileName, '.vue')) {
-                    return " ";
-                }
-            }
-        );
-
-        // Respond on partial requests
-        Event::listen(
-            'cms.page.display',
-            function (Controller $controller, string $url, CmsPage $page, $result) {
-                /** @var Responder $responder */
-                $responder = app(Responder::class);
-                return $responder->respond($controller, $page, $url, $result);
-            }
-        );
-
-        // Normalize Vue filenames before October resolves CMS and Tailor links.
         /** @var PriorityDispatcher $dispatcher */
         $dispatcher = Event::getFacadeRoot();
-        $dispatcher->listen(
-            'cms.pageLookup.resolveItem',
-            function (string $type, PageLookupItem $item, string $currentUrl, CmsTheme $theme): void {
-                $field = $type === 'cms-page' ? 'reference' : 'cms_page';
-                $reference = $item->{$field};
-                if (!$reference || str_contains($reference, '.')) {
-                    return;
-                }
-
-                foreach (CmsPage::listInTheme($theme, true) as $page) {
-                    if (strcasecmp($page->getBaseFileName(), $reference) === 0) {
-                        if (str_ends_with($page->getFileName(), '.vue')) {
-                            $item->{$field} = $page->getFileName();
-                        }
-                        return;
-                    }
-                }
-            },
-            100
-        );
-
-        // Register Editor Extension
-        Event::listen('editor.extension.register', function () {
-            return EditorExtension::class;
-        });
-
-        // Inject Custom CSS
-        Event::listen('backend.page.beforeDisplay', function (BackendController $controller, string $action, array $params) {
-            if (is_a($controller , \Editor\Controllers\Index::class)) {
-                $controller->addCss('/plugins/ratmd/laika/assets/css/laika.editor.icons.css');
-            }
-        });
-    }
-
-    /**
-     * Capture component state during page and AJAX execution.
-     * @param ComponentBase $component
-     * @return void
-     */
-    private function extendComponentBase(ComponentBase $component)
-    {
-        $accessor = \Closure::bind(
-            function () {
-                /** @var ComponentBase $this */
-                return $this->page ?? null;
-            },
-            $component,
-            ComponentBase::class
-        );
-
-        // Add laika properties
-        $component->addDynamicProperty('__hasRunLifeCycle', false);
-        $component->addDynamicProperty('__laikaSnapshot', null);
-        $component->addDynamicProperty('__laikaProps', []);
-
-        // Create Snapshot
-        $component->bindEvent('component.beforeRun', function () use ($accessor, $component) {
-            $pageObject = $accessor->call($component);
-            $component->__laikaSnapshot = $pageObject?->vars ?? [];
-        });
-
-        // Collect new Vars
-        $component->bindEvent('component.run', function () use ($accessor, $component) {
-            $pageObject = $accessor->call($component);
-
-            $before = (array) $component->__laikaSnapshot ?? [];
-            $after = (array) $pageObject?->vars ?? [];
-
-            $diff = [];
-            foreach ($after as $key => $val) {
-                if (!array_key_exists($key, $before) || $before[$key] !== $val) {
-                    $diff[$key] = $val;
-                }
-            }
-            $component->__laikaProps = $diff;
-            $component->__hasRunLifeCycle = true;
-        });
-
-        // Refresh component properties changed by an October AJAX handler.
-        $component->bindEvent('component.beforeRunAjaxHandler', function () use ($accessor, $component) {
-            $pageObject = $accessor->call($component);
-            $component->__laikaSnapshot = $pageObject?->vars ?? [];
-        });
-        $component->bindEvent('component.runAjaxHandler', function () use ($accessor, $component) {
-            $pageObject = $accessor->call($component);
-
-            $before = (array) ($component->__laikaSnapshot ?? []);
-            $after = (array) ($pageObject?->vars ?? []);
-            $diff = [];
-            foreach ($after as $key => $val) {
-                if (!array_key_exists($key, $before) || $before[$key] !== $val) {
-                    $diff[$key] = $val;
-                }
-            }
-
-            $component->__laikaProps = array_merge((array) $component->__laikaProps, $diff);
-            $component->__hasRunLifeCycle = true;
-        });
-
-        // Get component-associated page variables
-        $component->addDynamicMethod('getPageVars', function () use ($accessor, $component) {
-            return $component->__laikaProps;
-        });
-    }
-
-    /**
-     * Enable Vue file loading and saving on CMS templates.
-     * @param CmsCompoundObject $model
-     * @return void
-     */
-    private function extendCmsCompoundObjects(CmsCompoundObject $model)
-    {
-        $setVueExtension = \Closure::bind(
-            function () {
-                /** @var CmsCompoundObject $this */
-                $this->defaultExtension = 'vue';
-            },
-            $model,
-            CmsCompoundObject::class
-        );
-
-        $setSingleSection = \Closure::bind(
-            function () {
-                /** @var CmsCompoundObject $this */
-                $this->isCompoundObject = false;
-            },
-            $model,
-            CmsCompoundObject::class
-        );
-
-        $model->addFillable([
-            '_october',
-            'setup',
-            'style',
-        ]);
-        $model->addPurgeable([
-            '_indent_php',
-            '_indent_script',
-            '_indent_style',
-            '_indent_template',
-            '_october',
-            'setup',
-            'style',
-        ]);
-
-        // Allow .vue extension
-        \Closure::bind(
-            function () {
-                /** @var CmsCompoundObject $this */
-                if (!in_array('vue', $this->allowedExtensions)) {
-                    $this->allowedExtensions[] = 'vue';
-                }
-            },
-            $model,
-            CmsCompoundObject::class
-        )->call($model);
-
-        // Add isVue dynamic method
-        $model->addDynamicMethod('isVue', function () use ($model) {
-            return str_ends_with((string) ($model->attributes['fileName'] ?? ''), '.vue');
-        });
-
-        // Add hydrateContent dynamic method
-        $model->addDynamicMethod('hydrateContent', function () use ($model) {
-            $model->attributes = array_merge(
-                $model->attributes,
-                SFC::hydrate($model->attributes['content'] ?? '')
-            );
-        });
-
-        // Add compileContent dynamic method
-        $model->addDynamicMethod('compileContent', function () use ($model) {
-            $model->attributes['content'] = SFC::compile($model->attributes);
-        });
-
-        // Load <october> settings after fetch
-        $model->bindEvent('model.afterFetch', function () use ($model, $setVueExtension) {
-            if (!str_ends_with((string) ($model->attributes['fileName'] ?? ''), '.vue')) {
-                return;
-            }
-
-            // Set .vue as default extension
-            $setVueExtension->call($model);
-
-            // Hydrate content and set settings
-            $model->hydrateContent();
-            $ini = $model->getAttribute('_october') ?? [];
-            if (is_array($ini)) {
-                $components = [];
-
-                foreach ($ini as $key => &$value) {
-                    if ($key === 'settings') {
-                        continue;
-                    }
-
-                    // Fix to merge page.[resources] with layout.[resources]
-                    if ($key === 'resources' && is_array($value)) {
-                        if (array_key_exists('css', $value)) {
-                            $value['_css'] = $value['css'];
-                            unset($value['css']);
-                        }
-
-                        if (array_key_exists('js', $value)) {
-                            $value['_js'] = $value['js'];
-                            unset($value['js']);
-                        }
-
-                        $model->setAttribute($key, $value);
-                        $components[$key] = $value;
-                        continue;
-                    }
-
-                    $model->setAttribute($key, $value);
-                    if (is_array($value)) {
-                        $components[$key] = $value;
-                    }
-                }
-
-                $model->settings['components'] = $components;
-            }
-        });
-
-        // Compile Vue editor fields back to a single-file component before persistence.
-        $model->bindEvent('model.beforeSave', function () use ($model, $setSingleSection) {
-            if (!$model->isVue()) {
-                return;
-            }
-
-            $documentData = request()->input('documentData', []);
-            if (!is_array($documentData)) {
-                $documentData = [];
-            }
-
-            foreach (['setup', 'style'] as $field) {
-                if (array_key_exists($field, $documentData)) {
-                    $model->setAttribute($field, (string) $documentData[$field]);
-                }
-            }
-
-            $october = $documentData['_october'] ?? $model->getAttribute('_october') ?? [];
-            if (!is_array($october)) {
-                $october = [];
-            }
-
-            if (array_key_exists('components', $documentData)) {
-                foreach ($october as $key => $value) {
-                    if ($key !== 'resources' && is_array($value)) {
-                        unset($october[$key]);
-                    }
-                }
-            }
-
-            $model->setAttribute('_october', array_replace($october, $model->getSettingsAttribute()));
-            $model->compileContent();
-            $setSingleSection->call($model);
-        });
+        $dispatcher->listen('cms.pageLookup.resolveItem', $this->onCmsPageLookupResolveItem(...), 100);
     }
 
     /**

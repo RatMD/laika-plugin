@@ -15,38 +15,16 @@ class PHP
      */
     static public function getDirectPublicClassMethods(string $class): array
     {
-        $own = get_class_methods($class) ?: [];
-
-        $parent = get_parent_class($class);
-        while ($parent) {
-            $own = array_diff($own, get_class_methods($parent) ?: []);
-            $parent = get_parent_class($parent);
+        static $cache = [];
+        if (!isset($cache[$class])) {
+            $parent = get_parent_class($class);
+            $own = get_class_methods($class);
+            if ($parent) {
+                $own = array_values(array_diff($own, get_class_methods($parent)));
+            }
+            sort($own);
+            $cache[$class] = $own;
         }
-
-        $own = array_values(array_unique($own));
-        sort($own);
-
-        return $own;
-    }
-
-    /**
-     * List public class variables excluding inherited names.
-     * @param string $class
-     * @return string[]
-     */
-    static public function getDirectPublicClassVars(string $class): array
-    {
-        $own = array_keys(get_class_vars($class) ?: []);
-
-        $parent = get_parent_class($class);
-        while ($parent) {
-            $own = array_diff($own, array_keys(get_class_vars($parent) ?: []));
-            $parent = get_parent_class($parent);
-        }
-
-        $own = array_values(array_unique($own));
-        sort($own);
-
-        return $own;
+        return $cache[$class];
     }
 }

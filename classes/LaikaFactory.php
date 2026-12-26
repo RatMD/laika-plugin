@@ -3,11 +3,17 @@
 namespace RatMD\Laika\Classes;
 
 use RatMD\Laika\Enums\PayloadMode;
+use RatMD\Laika\Services\Context;
 use RatMD\Laika\Services\Head;
 use RatMD\Laika\Services\Shared;
 
 class LaikaFactory
 {
+    /**
+     * No cache constant.
+     */
+    private const NO_CACHE = 'laika.noCache';
+
     /**
      * Connect the shared property and document head services.
      * @param Shared $shared
@@ -17,6 +23,48 @@ class LaikaFactory
         protected readonly Shared $shared,
         protected readonly Head $head,
     ) { }
+
+    /**
+     * Check whether the current visit needs this payload branch.
+     * @param string $path 
+     * @return bool 
+     */
+    public function needs(string $path): bool
+    {
+        return app(Context::class)->needs($path);
+    }
+
+    /**
+     * Register a page prop, evaluating closures only when the prop is included.
+     * @param string $key 
+     * @param mixed $value 
+     * @return void 
+     */
+    public function prop(string $key, mixed $value): void
+    {
+        app(Context::class)->props[$key] = $value;
+    }
+
+    /**
+     * Prevent storage of this response. A false condition leaves earlier decisions intact.
+     * @param bool $condition
+     * @return void
+     */
+    public function noCache(bool $condition = true): void
+    {
+        if ($condition) {
+            request()->attributes->set(self::NO_CACHE, true);
+        }
+    }
+
+    /**
+     * Check whether any participant disabled storage for the current response.
+     * @return bool
+     */
+    public function isNoCache(): bool
+    {
+        return request()->attributes->getBoolean(self::NO_CACHE);
+    }
 
     /**
      * Add a shared property.
@@ -139,5 +187,4 @@ class LaikaFactory
     {
         return $this->head->inlineScript($attrs, $content);
     }
-
 }
