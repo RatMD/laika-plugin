@@ -3,18 +3,18 @@
 RatMD.Laika - A Vue3 Bridge for OctoberCMS
 ==========================================
 
-**LAIKA** lets you write October CMS pages, layouts and partials as Vue 3 single-file components.
-October handles the request, runs your PHP and prepares the page data. [laika.js](https://github.com/RatMD/laika.js)
-passes that data to Vue in the browser.
+**Laika** lets your pair the power of OctoberCMS with the ease of Vue 3. Inspired by Inertia, Laika 
+brings your two favourites together without the headache of managing two routers. 
 
-Visit [laika.works](laika.works) for more details.
+Next stop, the Moon! ... Or visit [laika.works](https://laika.works/) first for more details.
 
-- [RatMD.Laika](https://github.com/RatMD/laika-plugin) (OctoberCMS Plugin) 
-- [@rat.md/laika](https://github.com/RatMD/laika.js) (TypeScript library) 
-- [RatMD.Laika](https://github.com/RatMD/laika-theme) (OctoberCMS Demo Template) 
+- [RatMD.Laika](https://github.com/RatMD/laika-plugin) (October CMS plugin)
+- [@rat.md/laika](https://github.com/RatMD/laika.js) (TypeScript library)
+- [RatMD.Laika](https://github.com/RatMD/laika-theme) (October CMS demo theme)
 
 > [!CAUTION]
-> The Laika project is still experimental. Check for breaking changes before upgrading.
+> The Laika project is still experimental. Check the
+> [upgrade guides](https://laika.works/docs/upgrade-guides) for breaking changes before updating.
 
 ## Features
 
@@ -23,12 +23,13 @@ Visit [laika.works](laika.works) for more details.
 - Reuse **CMS components, partials and content blocks** in Vue templates.
 - Pass **page data** from October to Vue as component props.
 - Customise the **HTML document** with `layouts/vue-layout.htm` or `layouts/vue.htm`.
+- Render page metadata on the server with `<head lang="twig">`.
 
 ## Requirements
 
 - PHP 8.4+
-- October CMS 4.0+ (Recommended: 4.4+)
-- A Vue 3 theme built with `@rat.md/laika`
+- October CMS 4.0+ (4.4+ recommended)
+- A Vue `^3.5.0` theme with `@rat.md/laika` 0.2.2 for RatMD.Laika 0.2.1
 
 ## Installation
 
@@ -39,7 +40,7 @@ php artisan plugin:install RatMD.Laika
 ```
 
 For an existing Vue 3 theme, install [laika.js](https://github.com/RatMD/laika.js#installation)
-in the theme directory. To try a working example, use the [demo theme](https://github.com/RatMD/laika-demo-theme#installation).
+in the theme directory. For a working example, see the [demo theme](https://github.com/RatMD/laika-theme#installation).
 
 ## Usage
 
@@ -67,7 +68,7 @@ defineProps<{ greeting: string }>();
 </script>
 ```
 
-October runs `onStart()` on the server. Declare `greeting` as a Vue prop so the template can read it.
+October runs `onStart()` on the server. Declare `greeting` as a prop to use it in the Vue template.
 
 ## Testing
 
@@ -80,7 +81,9 @@ php artisan plugin:test RatMD.Laika
 
 ## Documentation
 
-See [Installing Laika](https://laika.works/docs/backend/getting-started) or [Create your first theme](https://laika.works/docs/first-theme).
+See [Installation](https://laika.works/docs/backend/getting-started),
+[Create your first theme](https://laika.works/docs/first-theme) and the 
+[Backend Editor](https://laika.works/docs/backend-editor).
 
 ## Copyright & License
 
