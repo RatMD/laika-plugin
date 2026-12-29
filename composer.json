@@ -1,7 +1,7 @@
 {
     "name": "ratmd/laika-plugin",
     "type": "october-plugin",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "description": "An Inertia.js-inspired plugin that brings Vue3 SFCs to OctoberCMS, connecting your PHP backend with a modern Vue frontend.",
     "keywords": [
         "october",
@@ -35,7 +35,7 @@
     "prefer-stable": true,
     "require": {
         "composer/installers": "^1.0 || ^2.0",
-        "october/rain": "^4.2",
+        "october/rain": "^4.0",
         "php": ">= 8.4"
     },
     "config": {

@@ -1,6 +1,9 @@
 ==
 <!doctype html>
 <html>
-    <head>{% laikaHead %}</head>
+    <head>
+        <title>{{ this.page.title|e }}</title>
+        {% laikaHead %}
+    </head>
     <body>{% laika %}</body>
 </html>

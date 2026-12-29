@@ -47,8 +47,7 @@ class Responder
         }
 
         // Preserve October's handler response. LaikaTokenMiddleware appends __laika.
-        $request = $controller->getAjaxRequest();
-        if ($request->hasAjaxHandler()) {
+        if ($controller->getAjaxHandler()) {
             return null;
         }
 

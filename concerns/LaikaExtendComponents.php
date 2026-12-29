@@ -68,6 +68,7 @@ trait LaikaExtendComponents
     {
         $model->addFillable([
             '_october',
+            '_twigHead',
             'setup',
             'style',
         ]);
@@ -77,6 +78,7 @@ trait LaikaExtendComponents
             '_indent_style',
             '_indent_template',
             '_october',
+            '_twigHead',
             'setup',
             'style',
         ]);
@@ -171,27 +173,45 @@ trait LaikaExtendComponents
             $documentData = [];
         }
 
+        // Both editors clear attributes before filling their own list of fields.
+        $source = (string) $model->getOriginal('content', '');
+        $original = $source !== '' ? SFC::hydrate($source) : [];
+        $head = $documentData['_twigHead'] ?? $model->getAttribute('_twigHead') ?? $original['_twigHead'] ?? '';
+
+        if (!is_string($head) || preg_match('~</?head\b~i', $head)) {
+            throw new \ApplicationException('Enter the contents of the Head tab without a wrapping head tag.');
+        }
+        
+        if (trim($head) !== '' && trim($head) !== ($original['_twigHead'] ?? '')) {
+            try {
+                $twig = (new \Cms\Classes\Controller(\Cms\Classes\Theme::getEditTheme()))->getTwig();
+                $twig->parse($twig->tokenize(new \Twig\Source($head, 'Head')));
+            } catch (\Twig\Error\SyntaxError $error) {
+                throw new \ApplicationException($error->getMessage());
+            }
+        }
+        $model->setAttribute('_twigHead', trim($head));
+
         foreach (['setup', 'style'] as $field) {
             if (array_key_exists($field, $documentData)) {
                 $model->setAttribute($field, (string) $documentData[$field]);
+            } elseif ($model->getAttribute($field) === null && isset($original[$field])) {
+                $model->setAttribute($field, $original[$field]);
             }
         }
 
-        $october = $documentData['_october'] ?? $model->getAttribute('_october') ?? [];
-        if (!is_array($october)) {
-            $october = [];
-        }
+        $documentData['_october'] ??= $model->getAttribute('_october') ?? $original['_october'] ?? [];
+        $settings = SFC::mergeSettings($documentData, $model->getSettingsAttribute(), $original);
+        $model->setAttribute('_october', $settings);
 
-        if (array_key_exists('components', $documentData)) {
-            foreach ($october as $key => $value) {
-                if ($key !== 'resources' && is_array($value)) {
-                    unset($october[$key]);
-                }
-            }
+        if (app()->runningInBackend() && isset($documentData['_vueSource'])) {
+            $source = (string) $documentData['_vueSource'];
+            $original = SFC::validateSource($source);
         }
-
-        $model->setAttribute('_october', array_replace($october, $model->getSettingsAttribute()));
-        $model->compileContent();
+        $content = !empty($documentData['_vueExact']) && app()->runningInBackend()
+            ? $source
+            : SFC::compile($model->attributes, $source, $original);
+        $model->setAttribute('content', SFC::checkedSource($content, (string) $model->getAttribute('code'), $head));
 
         (function (): void {
             /** @var CmsCompoundObject $this */

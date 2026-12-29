@@ -33,8 +33,56 @@ final class TailorTest extends TestCase
         return $entry;
     }
 
+    /** 
+     * Head expressions work on direct visits and head-only navigation. 
+     * @return void 
+     */
+    public function testServerHead(): void
+    {
+        $this->withoutExceptionHandling();
+        $this->entry('venus', ['title' => 'Venus & "Earth"']);
+        $response = $this->laika('/blog/venus', ['page.title', 'page.head']);
+        $response->assertOk()->assertJsonMissingPath('components')
+            ->assertJsonPath('page.title', 'Venus & "Earth" | Journal');
+        $head = $response->json('page.head');
+        foreach (['title', 'description', 'author', 'og:title', 'test'] as $key) {
+            self::assertStringContainsString('Venus &amp; &quot;Earth&quot;', $head[$key]);
+        }
+        self::assertStringContainsString('article', $head['og:type']);
+        self::assertStringContainsString('/cover.jpg', $head['cover']);
+        self::assertStringContainsString('/preview.jpg', $head['preview']);
+        self::assertStringContainsString('application/ld+json', implode('', $head));
+        self::assertStringContainsString('href="/blog/venus"', implode('', $head));
+        $this->get('/blog/venus')->assertOk()->assertSee('<title>Venus &amp; &quot;Earth&quot; | Journal</title>', false)
+            ->assertSee('data-laika-id="og:type"', false);
+    }
+
+    /** 
+     * A head-only request resolves its record without adding it to the response. 
+     * @return void 
+     */
+    public function testHeadOnly(): void
+    {
+        $this->entry('venus');
+        $this->laika('/blog/venus', ['page.head'])->assertOk()
+            ->assertJsonMissingPath('page.title')->assertJsonMissingPath('components')
+            ->assertJsonPath('page.head.description', fn (string $tag): bool => str_contains($tag, 'Story about Venus'));
+    }
+
+    /** 
+     * Page one remains valid even when there are no results. 
+     * @return void 
+     */
+    public function testStrictPagination(): void
+    {
+        $this->laika('/blog', ['components.blog'])->assertOk();
+        $this->laika('/blog?page=2', ['page.title'])->assertNotFound();
+        $this->get('/blog?page=99')->assertNotFound();
+    }
+
     /**
      * Bind pagination from a tab and restrict both sides of the relation.
+     * @return void 
      * @return void 
      */
     public function testProjectsPaginatedRecordsAndRelations(): void

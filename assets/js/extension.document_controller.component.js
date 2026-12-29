@@ -11,10 +11,11 @@ const vueDocumentDefaultNames = {
 };
 
 /**
- * Opens a new CMS template using Laika's unified template editor.
- * @param {*} controller
- * @param {*} commandObj
- * @param {*} payload
+ * Open a new Vue template when the command matches the controller.
+ * @param {DocumentControllerPage|DocumentControllerLayout|DocumentControllerPartial} controller
+ * @param {Object} commandObj
+ * @param {Object} payload Additional data supplied by the editor.
+ * @returns {void}
  */
 function openNewTemplateDocument(controller, commandObj, payload) {
     if (!commandObj.hasParameter) {
@@ -22,7 +23,6 @@ function openNewTemplateDocument(controller, commandObj, payload) {
             `Invalid create-document command: ${commandObj.fullCommand}. The command parameter is missing.`
         );
     }
-
     if (commandObj.parameter !== controller.documentType) {
         return;
     }
@@ -60,10 +60,11 @@ function openNewTemplateDocument(controller, commandObj, payload) {
 }
 
 /**
- * @param {*} controller 
- * @param {*} commandObj 
- * @param {*} nodeData 
- * @returns 
+ * Handle Vue files belonging to this controller in the Laika editor.
+ * @param {DocumentControllerPage|DocumentControllerLayout|DocumentControllerPartial} controller
+ * @param {Object} commandObj
+ * @param {Object} nodeData Navigator node selected by the user.
+ * @returns {boolean} True if the selection was handled, including cancellation by the controller.
  */
 function openVueSfcDocument(controller, commandObj, nodeData) {
     const fileName = nodeData?.userData?.filename;
@@ -96,7 +97,9 @@ function openVueSfcDocument(controller, commandObj, nodeData) {
 
 export class LaikaDocumentControllerPage extends DocumentControllerPage {
     /**
-     * @param {*} editorExtension
+     * Initialize the page controller and display Vue filenames in the navigator.
+     * @param {Object} editorExtension CMS editor extension.
+     * @returns {LaikaDocumentControllerPage}
      */
     constructor(editorExtension) {
         super(editorExtension);
@@ -105,17 +108,19 @@ export class LaikaDocumentControllerPage extends DocumentControllerPage {
     }
 
     /**
-     * Keeps Vue page nodes identifiable by their filenames while leaving
-     * October page titles and native .htm page nodes unchanged.
+     * Show filenames for Vue pages and preserve the titles of native CMS pages.
+     * @returns {void}
      */
     useVueFilenamesAsNavigatorTitles() {
         const pagesNode = this.rootNavigatorNodeSafe;
+
         if (!pagesNode) {
             return;
         }
 
-        treeviewUtils.getFlattenNodes(pagesNode.nodes).forEach((node) => {
+        treeviewUtils.getFlattenNodes(pagesNode.nodes).forEach(node => {
             const fileName = node?.userData?.filename;
+
             if (typeof fileName !== 'string' || !fileName.toLowerCase().endsWith('.vue')) {
                 return;
             }
@@ -126,7 +131,9 @@ export class LaikaDocumentControllerPage extends DocumentControllerPage {
     }
 
     /**
-     * @param {*} commandObj
+     * Restore Vue page filenames after October refreshes the navigator.
+     * @param {Object} commandObj
+     * @returns {void}
      */
     onNavigatorNodesUpdated(commandObj) {
         super.onNavigatorNodesUpdated(commandObj);
@@ -134,16 +141,20 @@ export class LaikaDocumentControllerPage extends DocumentControllerPage {
     }
 
     /**
-     * @param {*} commandObj
-     * @param {*} payload
+     * Open a new Vue page in the Laika editor.
+     * @param {Object} commandObj
+     * @param {Object} payload Additional data supplied by the editor.
+     * @returns {void}
      */
     onCreateDocument(commandObj, payload) {
         openNewTemplateDocument(this, commandObj, payload);
     }
 
     /**
-     * @param {*} commandObj 
-     * @param {*} nodeData 
+     * Open Vue templates in Laika and delegate other selections to October.
+     * @param {Object} commandObj
+     * @param {Object} nodeData Navigator node selected by the user.
+     * @returns {void}
      */
     onNavigatorNodeSelected(commandObj, nodeData) {
         if (!openVueSfcDocument(this, commandObj, nodeData)) {
@@ -154,16 +165,20 @@ export class LaikaDocumentControllerPage extends DocumentControllerPage {
 
 export class LaikaDocumentControllerLayout extends DocumentControllerLayout {
     /**
-     * @param {*} commandObj
-     * @param {*} payload
+     * Open a new Vue layout in the Laika editor.
+     * @param {Object} commandObj
+     * @param {Object} payload Additional data supplied by the editor.
+     * @returns {void}
      */
     onCreateDocument(commandObj, payload) {
         openNewTemplateDocument(this, commandObj, payload);
     }
 
     /**
-     * @param {*} commandObj 
-     * @param {*} nodeData 
+     * Open Vue templates in Laika and delegate other selections to October.
+     * @param {Object} commandObj
+     * @param {Object} nodeData Navigator node selected by the user.
+     * @returns {void}
      */
     onNavigatorNodeSelected(commandObj, nodeData) {
         if (!openVueSfcDocument(this, commandObj, nodeData)) {
@@ -174,16 +189,20 @@ export class LaikaDocumentControllerLayout extends DocumentControllerLayout {
 
 export class LaikaDocumentControllerPartial extends DocumentControllerPartial {
     /**
-     * @param {*} commandObj
-     * @param {*} payload
+     * Open a new Vue partial in the Laika editor.
+     * @param {Object} commandObj
+     * @param {Object} payload Additional data supplied by the editor.
+     * @returns {void}
      */
     onCreateDocument(commandObj, payload) {
         openNewTemplateDocument(this, commandObj, payload);
     }
 
     /**
-     * @param {*} commandObj 
-     * @param {*} nodeData 
+     * Open Vue templates in Laika and delegate other selections to October.
+     * @param {Object} commandObj
+     * @param {Object} nodeData Navigator node selected by the user.
+     * @returns {void}
      */
     onNavigatorNodeSelected(commandObj, nodeData) {
         if (!openVueSfcDocument(this, commandObj, nodeData)) {
@@ -194,16 +213,18 @@ export class LaikaDocumentControllerPartial extends DocumentControllerPartial {
 
 class DocumentControllerTextAsset extends DocumentControllerBase {
     /**
-     * @returns 
+     * Identify the editor used for text assets.
+     * @returns {string}
      */
     get vueEditorComponentName() {
         return 'cms-editor-component-asset-editor';
     }
 
     /**
-     * @param {*} commandObj 
-     * @param {*} nodeData 
-     * @returns 
+     * Allow only editable text assets to open in the editor.
+     * @param {Object} commandObj
+     * @param {Object} nodeData Navigator node selected by the user.
+     * @returns {boolean}
      */
     beforeDocumentOpen(commandObj, nodeData) {
         return nodeData?.userData?.isEditable === true;
@@ -212,7 +233,8 @@ class DocumentControllerTextAsset extends DocumentControllerBase {
 
 export class DocumentControllerResource extends DocumentControllerTextAsset {
     /**
-     * @returns 
+     * Identify the document type handled by this controller.
+     * @returns {string}
      */
     get documentType() {
         return 'laika-resource';
@@ -221,7 +243,8 @@ export class DocumentControllerResource extends DocumentControllerTextAsset {
 
 export class DocumentControllerType extends DocumentControllerTextAsset {
     /**
-     * @returns 
+     * Identify the document type handled by this controller.
+     * @returns {string}
      */
     get documentType() {
         return 'laika-type';
@@ -230,28 +253,32 @@ export class DocumentControllerType extends DocumentControllerTextAsset {
 
 export class DocumentControllerComponent extends DocumentControllerBase {
     /**
-     * @returns 
+     * Identify the document type handled by this controller.
+     * @returns {string}
      */
     get documentType() {
         return 'vue-component';
     }
 
     /**
-     * @returns 
+     * Identify the Laika editor used for Vue components.
+     * @returns {string}
      */
     get vueEditorComponentName() {
         return 'ratmd-laika-sfc-editor';
     }
 
     /**
-     * @returns 
+     * Listen for navigator updates that invalidate the component list.
+     * @returns {void}
      */
     initListeners() {
         this.on('ratmd.laika:navigator-nodes-updated', this.onNavigatorNodesUpdated);
     }
 
     /**
-     * @returns 
+     * Cache component filenames from the navigator or the initial extension data.
+     * @returns {string[]}
      */
     getAllComponentFilenames() {
         if (this.cachedComponentList) {
@@ -265,20 +292,23 @@ export class DocumentControllerComponent extends DocumentControllerBase {
 
         let componentList = [];
         if (componentsNavigatorNode) {
-            componentList = treeviewUtils.getFlattenNodes(componentsNavigatorNode.nodes).map((componentNode) => {
-                return componentNode.userData.filename;
-            });
-        }
-        else {
+            componentList = treeviewUtils
+                .getFlattenNodes(componentsNavigatorNode.nodes)
+                .map(componentNode => {
+                    return componentNode.userData.filename;
+                });
+        } else {
             componentList = this.parentExtension.state.customData.components;
         }
 
         this.cachedComponentList = componentList;
+
         return componentList;
     }
 
     /**
-     * @returns 
+     * Clear the cached filenames after the navigator changes.
+     * @returns {void}
      */
     onNavigatorNodesUpdated() {
         this.cachedComponentList = null;

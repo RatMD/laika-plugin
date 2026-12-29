@@ -4,6 +4,7 @@ namespace RatMD\Laika\Objects;
 
 use Cms\Traits\ParsableAttributes;
 use RatMD\Laika\Classes\VueCompoundObject;
+use RatMD\Laika\Support\SFC;
 
 class Component extends VueCompoundObject
 {
@@ -38,6 +39,7 @@ class Component extends VueCompoundObject
      * @var array
      */
     protected $fillable = [
+        '_vueSource',
         'description',
         'content',
         'markup',
@@ -62,6 +64,7 @@ class Component extends VueCompoundObject
 
         if ($this->isVue()) {
             $this->hydrateContent();
+            $this->setAttribute('_vueSource', (string) $this->content);
         }
     }
 
@@ -74,7 +77,13 @@ class Component extends VueCompoundObject
         parent::beforeSave();
 
         if ($this->isVue()) {
-            $this->compileContent();
+            $document = app()->runningInBackend() ? request()->input('documentData', []) : [];
+            $source = (string) ($document['_vueSource'] ?? $this->getOriginal('content', ''));
+            $original = SFC::hydrate($source);
+            $fields = array_intersect_key($document, array_flip(['markup', 'setup', 'style', 'code', '_twigHead', '_october']));
+            $this->attributes['content'] = !empty($document['_vueExact'])
+                ? SFC::checkedSource($source, (string) ($fields['code'] ?? ''), (string) ($fields['_twigHead'] ?? ''))
+                : SFC::compile($fields + $this->attributes + $original, $source, $original);
         }
     }
 

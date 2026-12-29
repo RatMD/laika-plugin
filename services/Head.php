@@ -108,7 +108,7 @@ class Head implements Arrayable
     public function meta(array $attrs)
     {
         $allowed = ['charset', 'name', 'property', 'content', 'http-equiv', 'media'];
-        $key = $attrs['name'] ?? $attrs['property'] ?? $attrs['http-equiv'] ?? $attrs['charset'] ?? null;
+        $key = $attrs['head-key'] ?? $attrs['name'] ?? $attrs['property'] ?? $attrs['http-equiv'] ?? $attrs['charset'] ?? null;
 
         if (empty($key) || !is_string($key)) {
             throw new \InvalidArgumentException(
@@ -140,7 +140,11 @@ class Head implements Arrayable
         if (empty($attrs['href'])) {
             throw new \InvalidArgumentException('link() requires href');
         }
-        if (!empty($attrs['rel'])) {
+        if (!empty($attrs['head-key'])) {
+            $key = $attrs['head-key'];
+        } elseif (($attrs['rel'] ?? '') === 'canonical') {
+            $key = 'canonical';
+        } elseif (!empty($attrs['rel'])) {
             $key .= '|' . $attrs['rel'];
         }
 
@@ -232,7 +236,7 @@ class Head implements Arrayable
             throw new \InvalidArgumentException('inlineScript() requires non-empty content');
         }
 
-        $key = hash('sha256', $content);
+        $key = $attrs['head-key'] ?? hash('sha256', $content);
         return $this->set('inlineScript', $key, [
             ...$this->filter($attrs, $allowed),
             '_content' => $content

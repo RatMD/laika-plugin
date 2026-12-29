@@ -12,6 +12,8 @@ class VueLayout extends CmsLayout
 {
     /**
      * Prefer both local layout names before October looks in the parent theme.
+     * @param CmsTheme $theme 
+     * @return CmsLayout 
      */
     public static function resolve(CmsTheme $theme): CmsLayout
     {
@@ -36,6 +38,8 @@ class VueLayout extends CmsLayout
 
     /**
      * Create the built-in HTML shell when no theme layout is available.
+     * @param null|CmsTheme $theme 
+     * @return VueLayout 
      */
     public static function createDefaultLayout(?CmsTheme $theme = null): self
     {
@@ -44,7 +48,7 @@ class VueLayout extends CmsLayout
 <!DOCTYPE html>
 <html lang="{{ this.locale }}" class="no-js">
 <head>
-    <title>{{ this.page.title }}</title>
+    <title>{{ this.page.title|e }}</title>
     {% laikaHead %}
     {% vite(['resources/theme.ts']) %}
 </head>

@@ -9,6 +9,12 @@ function onTest(): void
 {
     $this['result'] = (int) input('value') * 2;
 }
+
+/** Issue a flash message with a requested partial. */
+function onFeedback(): void
+{
+    Flash::success('Saved');
+}
 </php>
 
 <template>

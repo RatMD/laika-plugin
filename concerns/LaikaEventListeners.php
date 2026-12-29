@@ -12,7 +12,6 @@ use Cms\Components\Resources;
 use Cms\Models\PageLookupItem;
 use Editor\Controllers\Index as EditorController;
 use Illuminate\Support\Facades\Request;
-use Larajax\Classes\AjaxResponse;
 use RatMD\Laika\Classes\EditorExtension;
 use RatMD\Laika\Components\LaikaComponent;
 use RatMD\Laika\Http\Responder;
@@ -21,10 +20,12 @@ use RatMD\Laika\Objects\VueLayout;
 use RatMD\Laika\Payload\ComponentsValue;
 use RatMD\Laika\Services\Context;
 use RatMD\Laika\Services\ContextResolver;
+use RatMD\Laika\Services\PageHead;
 use RatMD\Laika\Services\TailorData;
 use RatMD\Laika\Support\ThemeOptions;
 use RatMD\Laika\Twig\Extension;
 use Symfony\Component\HttpFoundation\Response;
+use Tailor\Components\CollectionComponent;
 use Tailor\Components\SectionComponent;
 use Twig\Environment;
 
@@ -47,9 +48,9 @@ trait LaikaEventListeners
      * Render a partial or content block in the current CMS context. Leave other handlers to October.
      * @param Controller $controller 
      * @param string $handler 
-     * @return null|AjaxResponse 
+     * @return array{html: string}|null
      */
-    private function onCmsAjaxBeforeRunHandler(Controller $controller, string $handler): ?AjaxResponse
+    private function onCmsAjaxBeforeRunHandler(Controller $controller, string $handler): ?array
     {
         if ($handler === 'onLaikaRenderPartial') {
             $name = trim((string) request()->input('name', ''));
@@ -58,9 +59,9 @@ trait LaikaEventListeners
             $parameters = request()->input('parameters', []);
             abort_unless(is_array($parameters), 422, 'Invalid partial parameters.');
 
-            return ajax()->data([
+            return [
                 'html' => $controller->renderPartial($name, $parameters),
-            ]);
+            ];
         }
 
         if ($handler === 'onLaikaRenderContent') {
@@ -70,9 +71,9 @@ trait LaikaEventListeners
             $parameters = request()->input('parameters', []);
             abort_unless(is_array($parameters), 422, 'Invalid content parameters.');
 
-            return ajax()->data([
+            return [
                 'html' => $controller->renderContent($name, $parameters),
-            ]);
+            ];
         }
 
         return null;
@@ -102,7 +103,7 @@ trait LaikaEventListeners
     }
 
     /**
-     * Apply resources and validate required sections even when a partial request skips components.
+     * Validate required sections and strict pagination before rendering the requested head or payload.
      * @param Controller $controller 
      * @return void 
      */
@@ -120,7 +121,16 @@ trait LaikaEventListeners
                 if ($component instanceof SectionComponent && filter_var($component->property('required'), \FILTER_VALIDATE_BOOLEAN)) {
                     TailorData::section($component);
                 }
+                if ($component instanceof CollectionComponent
+                    && filter_var($component->property('strictPagination'), \FILTER_VALIDATE_BOOLEAN)
+                    && (int) ($component->property('pageNumber') ?: request()->query('page', 1)) > 1) {
+                    TailorData::collection($component);
+                }
             }
+        }
+
+        if (Laika::needs('page.title') || Laika::needs('page.head')) {
+            app(PageHead::class)->apply($controller);
         }
     }
 
@@ -221,7 +231,8 @@ trait LaikaEventListeners
     private function onBackendPageBeforeDisplay(BackendController $controller, string $action, array $params): void
     {
         if ($controller instanceof EditorController) {
-            $controller->addCss('/plugins/ratmd/laika/assets/css/laika.editor.icons.css');
+            $version = filemtime(__DIR__ . '/../assets/css/laika.editor.icons.css');
+            $controller->addCss('/plugins/ratmd/laika/assets/css/laika.editor.icons.css?v=' . $version);
         }
     }
 }

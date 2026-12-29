@@ -32,9 +32,27 @@ abstract class TestCase extends \PluginTestCase
             throw new \LogicException('Laika tests require an in-memory SQLite connection.');
         }
 
+        if ($path = getenv('LAIKA_TEST_PLUGINS_PATH')) {
+            $app->usePluginsPath($path);
+            \Manifest::forget(\System\Classes\PluginManager::MANIFEST_PLUGINS);
+        }
+        \Tailor\Classes\Blueprint::setDefaultDatasource(__DIR__.'/Fixtures/blueprints');
+        
         $app->useThemesPath(__DIR__.'/Fixtures/themes');
         $app['config']->set('cms.active_theme', 'laika-test');
         return $app;
+    }
+
+    /**
+     * October versions before 4.4 require explicit blueprint migrations.
+     * @return void 
+     */
+    public function setUp(): void
+    {
+        parent::setUp();
+        if (!property_exists(\PluginTestCase::class, 'autoMigrateTailor')) {
+            $this->migrateTailor();
+        }
     }
 
     /**

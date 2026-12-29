@@ -2,6 +2,7 @@
 
 namespace RatMD\Laika\Http\Middleware;
 
+use Cms\Classes\Controller;
 use Illuminate\Http\Request;
 use RatMD\Laika\Laika;
 use RatMD\Laika\Services\ContextResolver;
@@ -16,7 +17,7 @@ class LaikaTokenMiddleware
      * @param \Closure $next
      * @return mixed
      */
-    public function handle(Request $request, \Closure $next)
+    public function handle(Request $request, \Closure $next): mixed
     {
         $isLaikaRequest = $request->header('X-Laika', '0') === '1';
         $debug = app()->hasDebugModeEnabled();
@@ -44,12 +45,18 @@ class LaikaTokenMiddleware
             );
         }
 
+        $legacy = $isLaikaRequest && !method_exists(Controller::class, 'getAjaxRequest')
+            && $request->isMethod('POST') && $request->ajax() && $request->hasHeader('X-AJAX-HANDLER');
+        if ($legacy) {
+            $this->mapLegacyHeaders($request);
+        }
+
         /** @var Response $response */
         $response = $next($request);
 
         $isAjaxResponse = $response instanceof Response && $response->headers->has('X-AJAX-RESPONSE');
-        if ($isLaikaRequest && $isAjaxResponse && app(ContextResolver::class)->has()) {
-            $this->appendLaikaPayload($response);
+        if ($isLaikaRequest && ($legacy || $isAjaxResponse) && app(ContextResolver::class)->has()) {
+            $this->appendLaikaPayload($response, $legacy ? $request : null);
         }
 
         if (Laika::isNoCache()) {
@@ -59,19 +66,75 @@ class LaikaTokenMiddleware
         return $response;
     }
 
-    /**
-     * Append the post-handler LAIKA state to an October AJAX response.
-     * @param Response $response
-     * @return void
+    /** 
+     * October 4.0 reads the original framework.js headers. 
+     * @param Request $request 
+     * @return void 
      */
-    protected function appendLaikaPayload(Response $response): void
+    private function mapLegacyHeaders(Request $request): void
+    {
+        foreach (['HANDLER', 'PARTIALS', 'FLASH'] as $name) {
+            $value = $request->header('X-AJAX-'.$name);
+            if ($value !== null) {
+                $request->headers->set('X-OCTOBER-REQUEST-'.$name, $value);
+            }
+        }
+    }
+
+    /** 
+     * Convert October 4.0 response keys to the operations consumed by @rat.md/laika. 
+     * @param \stdClass $content 
+     * @param Request $request 
+     * @return void 
+     */
+    private function normalizeLegacyResponse(\stdClass $content, Request $request): void
+    {
+        $ops = [];
+        foreach (explode('&', (string) $request->header('X-AJAX-PARTIALS')) as $name) {
+            if ($name !== '' && isset($content->{$name})) {
+                $ops[] = ['op' => 'partial', 'name' => $name, 'html' => $content->{$name}];
+                unset($content->{$name});
+            }
+        }
+        foreach ($content->X_OCTOBER_FLASH_MESSAGES ?? [] as $level => $text) {
+            $ops[] = ['op' => 'flash', 'level' => $level, 'text' => $text];
+        }
+        foreach ($content->X_OCTOBER_DISPATCHES ?? [] as $event) {
+            $ops[] = ['op' => 'dispatch', 'event' => $event->event, 'detail' => $event->data ?? null];
+        }
+        if (isset($content->X_OCTOBER_REDIRECT)) {
+            $ops[] = ['op' => 'redirect', 'url' => $content->X_OCTOBER_REDIRECT];
+        }
+        $content->__ajax = ['ops' => $ops];
+        if (isset($content->X_OCTOBER_ERROR_MESSAGE)) {
+            $content->__ajax['ok'] = false;
+            $content->__ajax['message'] = $content->X_OCTOBER_ERROR_MESSAGE;
+            $content->__ajax['invalid'] = $content->X_OCTOBER_ERROR_FIELDS ?? new \stdClass();
+        }
+        unset($content->X_OCTOBER_FLASH_MESSAGES, $content->X_OCTOBER_DISPATCHES,
+            $content->X_OCTOBER_REDIRECT, $content->X_OCTOBER_ERROR_MESSAGE, $content->X_OCTOBER_ERROR_FIELDS);
+    }
+
+    /** 
+     * Append the post-handler LAIKA state to an October AJAX response. 
+     * @param Response $response 
+     * @param null|Request $legacyRequest 
+     * @return void 
+     */
+    protected function appendLaikaPayload(Response $response, ?Request $legacyRequest = null): void
     {
         try {
             $content = json_decode((string) $response->getContent(), false, 512, \JSON_THROW_ON_ERROR);
+            if ($legacyRequest && $content === []) {
+                $content = new \stdClass();
+            }
             if (!$content instanceof \stdClass) {
                 return;
             }
 
+            if ($legacyRequest) {
+                $this->normalizeLegacyResponse($content, $legacyRequest);
+            }
             $content->__laika = app(Payload::class)->toArray();
             $response->setContent(json_encode(
                 $content,

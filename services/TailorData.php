@@ -179,6 +179,11 @@ class TailorData
             default => $query->get(),
         };
 
+        if ($items instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator
+            && filter_var($component->property('strictPagination'), FILTER_VALIDATE_BOOLEAN)) {
+            abort_if($items->currentPage() > $items->lastPage(), 404);
+        }
+
         $relations = TailorFields::relations($component);
         if ($items && $relations) {
             $items->loadMissing($relations);

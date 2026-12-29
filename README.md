@@ -27,7 +27,7 @@ Visit [laika.works](laika.works) for more details.
 ## Requirements
 
 - PHP 8.4+
-- October CMS 4.2+ (Recommended: 4.4+)
+- October CMS 4.0+ (Recommended: 4.4+)
 - A Vue 3 theme built with `@rat.md/laika`
 
 ## Installation

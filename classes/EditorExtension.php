@@ -20,8 +20,9 @@ use RatMD\Laika\Concerns\HasExtensionAssetsState;
 use RatMD\Laika\Concerns\HasExtensionState;
 use RatMD\Laika\Concerns\HasExtensionThemesState;
 use RatMD\Laika\Objects\Asset;
+use RatMD\Laika\Support\SFC;
+use RatMD\Laika\Support\ThemeBuild;
 use RatMD\Laika\VueComponents\SFCEditor;
-use Symfony\Component\Process\Process;
 
 class EditorExtension extends ExtensionBase
 {
@@ -189,6 +190,53 @@ class EditorExtension extends ExtensionBase
     }
 
     /**
+     * Convert an unsaved draft in memory. Persistence stays with the CMS document controller. 
+     * @return array 
+     * @throws ApplicationException 
+     */
+    protected function command_onConvertVue(): array
+    {
+        $type = request()->input('type');
+        $class = match ($type) {
+            'cms-page' => CmsPage::class,
+            'cms-layout' => CmsLayout::class,
+            'cms-partial' => CmsPartial::class,
+            self::DOCUMENT_TYPE_COMPONENT => \RatMD\Laika\Objects\Component::class,
+            default => throw new ApplicationException('Unsupported Vue document.'),
+        };
+        $user = BackendAuth::getUser();
+        if (!$user || ($type === self::DOCUMENT_TYPE_COMPONENT
+            ? !$user->hasAnyAccess(['editor.cms_assets'])
+            : !\Cms\Classes\EditorExtension::hasAccessToDocType($user, $type))) {
+            throw new ApplicationException('You cannot edit this Vue document.');
+        }
+
+        $document = $this->getRequestDocumentData();
+        $source = (string) ($document['_vueSource'] ?? '');
+        $sections = SFC::validateSource($source);
+        if (request()->input('direction') === 'source') {
+            if ($type !== self::DOCUMENT_TYPE_COMPONENT) {
+                $settings = $this->upgradeSettings($document, $type);
+                $document['_october'] = SFC::mergeSettings($document, $settings, $sections);
+            }
+
+            return ['source' => SFC::compile($document + $sections, $source, $sections)];
+        }
+
+        $template = $class::inTheme($this->getTheme());
+        $template->attributes = ['fileName' => 'draft.vue', 'content' => $source];
+        if ($type === self::DOCUMENT_TYPE_COMPONENT) {
+            return ['document' => $sections];
+        }
+
+        $template->fireEvent('model.afterFetch');
+        $data = $template->toArray();
+        $data['components'] = $this->loadTemplateComponents($template);
+
+        return ['document' => $data];
+    }
+
+    /**
      * Clears the application cache for an authorized backend superuser.
      * @return array{message: string, output: string}
      * @throws ApplicationException
@@ -196,26 +244,48 @@ class EditorExtension extends ExtensionBase
     protected function command_onClearCache(): array
     {
         $this->assertCanRunTemplateActions();
+        return $this->runMaintenance(['optimize:clear', 'theme:clear']);
+    }
 
-        $exitCode = Artisan::call('cache:clear');
-        $output = $this->trimCommandOutput(Artisan::output());
+    /**
+     * Cache October configuration, routes and theme data.
+     * @return array 
+     */
+    protected function command_onOptimizeOctober(): array
+    {
+        $this->assertCanRunTemplateActions();
+        return $this->runMaintenance(['october:optimize']);
+    }
 
-        if ($exitCode !== 0) {
-            throw new ApplicationException($output ?: 'The application cache could not be cleared.');
+    /**
+     * Only accept command names from the two fixed lists above.
+     * @param list<string> $commands
+     * @return array{message:string, output:string}
+     */
+    private function runMaintenance(array $commands): array
+    {
+        $output = [];
+        foreach ($commands as $command) {
+            $exitCode = Artisan::call($command);
+            $text = $this->trimCommandOutput(Artisan::output());
+            if ($exitCode !== 0 || preg_match('/\bFAIL(?:ED)?\b/', $text)) {
+                throw new ApplicationException($text ?: "Command failed: {$command}");
+            }
+            $output[] = $text;
         }
 
         return [
-            'message' => 'Application cache cleared.',
-            'output' => $output,
+            'message' => $commands[0] === 'october:optimize' ? 'October optimized.' : 'Caches cleared.',
+            'output' => implode("\n", $output),
         ];
     }
 
     /**
-     * Builds the selected theme assets for an authorized backend superuser.
-     * @return array{message: string, output: string}
+     * Resolve the build for the current superuser and selected theme.
+     * @return array{string, ThemeBuild}
      * @throws ApplicationException
      */
-    protected function command_onBuildAssets(): array
+    private function resolveThemeBuild(): array
     {
         $this->assertCanRunTemplateActions();
 
@@ -224,14 +294,48 @@ class EditorExtension extends ExtensionBase
             throw new ApplicationException('No editable theme is available.');
         }
 
-        $themePath = $theme->getPath();
-        if (!is_file($themePath . '/package.json')) {
-            throw new ApplicationException('The selected theme does not contain a package.json file.');
+        return [$theme->getDirName(), new ThemeBuild($theme->getPath())];
+    }
+
+    /**
+     * Describe the build without exposing executable or directory paths.
+     * @return array
+     * @throws ApplicationException
+     */
+    protected function command_onBuildStatus(): array
+    {
+        [$theme, $build] = $this->resolveThemeBuild();
+
+        return [
+            'theme' => $theme,
+            'environment' => app()->environment(),
+            'hot' => $build->hot,
+            'name' => $build->script,
+            'script' => $build->command,
+        ];
+    }
+
+    /**
+     * Recheck permissions, selected theme and build prerequisites on execution.
+     * @return array
+     * @throws ApplicationException
+     */
+    protected function command_onBuildAssets(): array
+    {
+        [$theme, $build] = $this->resolveThemeBuild();
+        if (
+            request()->input('theme') !== $theme ||
+            request()->input('name') !== $build->script ||
+            request()->input('script') !== $build->command
+        ) {
+            throw new ApplicationException('The selected theme or its build script changed. Check the build again.');
         }
 
-        $npmExecutable = PHP_OS_FAMILY === 'Windows' ? 'npm.cmd' : 'npm';
-        $process = new Process([$npmExecutable, 'run', 'build'], $themePath);
-        $process->setTimeout(600);
+        if ($build->hot) {
+            throw new ApplicationException('Vite development mode detected (assets/.hot). Stop Vite before building.');
+        }
+
+        $process = $build->process();
 
         try {
             $process->run();
@@ -293,8 +397,13 @@ class EditorExtension extends ExtensionBase
         $theme = $this->getTheme();
         $canManageAssets = $user?->hasAnyAccess(['editor.cms_assets']) ?? false;
         $showFiles = $canManageAssets && $theme !== null;
+        $types = $theme?->getPath() . '/node_modules/@rat.md/laika/dist/laika.d.ts';
+        $canEditVue = $user?->hasAnyAccess(['editor.cms_pages', 'editor.cms_layouts', 'editor.cms_partials', 'editor.cms_assets']);
 
         return [
+            'laikaTypes'                    => $theme && $canEditVue && is_readable($types) ? file_get_contents($types) : null,
+            'laikaVersion'                  => json_decode((string) file_get_contents(__DIR__ . '/../composer.json'), true)['version'] ?? 'dev',
+            'buildDisabledReason'           => ThemeBuild::disabledReason(),
             'canRunTemplateActions'          => $user?->isSuperUser() ?? false,
             'cmsNavigatorNodes'              => $showFiles ? $this->makeCmsNavigatorNodes($theme) : [],
             'assets'                        => $showFiles ? $this->loadAssetsForUiLists($theme, $user) : [],

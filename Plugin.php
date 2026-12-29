@@ -120,6 +120,12 @@ class Plugin extends PluginBase
      */
     public function boot(): void
     {
+        if ($this->app->runningInConsole()) {
+            $this->publishes([
+                __DIR__ . '/config/build.php' => config_path('ratmd/laika/build.php'),
+            ], 'ratmd-laika-config');
+        }
+
         /** @var Payload $payload */
         $payload = app(Payload::class);
         $payload->register('version', VersionValue::class);
@@ -156,6 +162,15 @@ class Plugin extends PluginBase
         Event::listen('cms.page.init', $this->onCmsPageInit(...));
         Event::listen('cms.page.beforeRenderPage', $this->onCmsPageBeforeRenderPage(...));
         Event::listen('cms.page.display', $this->onCmsPageDisplay(...));
+        
+        // Only expose the complete source in the authenticated CMS editor.
+        Event::listen('cms.template.processSettingsAfterLoad', static function (object $extension, object $template): void {
+            if ($template instanceof \Cms\Classes\CmsCompoundObject && str_ends_with((string) $template->fileName, '.vue')) {
+                $template->addFillable(['_vueSource']);
+                $template->addPurgeable(['_vueSource']);
+                $template->setAttribute('_vueSource', (string) $template->getAttribute('content'));
+            }
+        });
         Event::listen('editor.extension.register', $this->onEditorExtensionRegister(...));
 
         /** @var PriorityDispatcher $dispatcher */

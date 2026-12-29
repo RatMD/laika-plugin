@@ -1,6 +1,25 @@
 RatMD.Laika / Changelog
 =======================
 
+## Version 0.2.1 (Alpha)
+- Add: Configure two sidebar widths and the default Vue editor view in About Laika settings.
+- Add: Toggle between sidebar widths or reset the sidebar to 400 px in Development Tools.
+- Add: Highlight Vue SFC attributes and embedded languages in Vue Source.
+- Add: Resolve Laika types and theme Vue imports and track template and CSS v-bind usage in Script.
+- Add: Switch between Vue Source and individual sections without saving the draft.
+- Add: Open Development Tools for cache clearing, October optimization, theme builds and About Laika.
+- Add: Edit server-side Twig in the Head tab of Vue pages and layouts.
+- Add: Resolve page titles, meta fields and `[laika]` meta and property maps with Twig.
+- Add: Render layout and page `<head lang="twig">` blocks for HTML and Laika navigation.
+- Add: Set strictPagination = 1 to return a 404 beyond the last page of a Tailor collection.
+- Add: Publish the build configuration to config/ratmd/laika/build.php with `php artisan vendor:publish --tag=ratmd-laika-config`.
+- Update: Support October CMS 4.0 and its native AJAX protocol.
+- Update: Restrict Build Theme to local and development environments and configure the npm project, script, tools and timeout.
+- Update: Highlight Vue templates, Twig, PHP and nested CSS and recognize Vue compiler macros.
+- Fix: Preserve omitted head blocks, module scripts and scoped styles when saving in the CMS editor.
+- Fix: Keep additional Laika properties when updating existing components in the inspector.
+- Fix: Include the Node.js directory in the build process PATH for Windows npm scripts.
+
 ## Version 0.2.0 (Alpha)
 - Info: Breaking change. Declare lazy accessors with `lazy[]` and nested relations with `relations[]`.
 - Info: Tailor defers HTML unless `render = 1`. Components with field lists only return data.
