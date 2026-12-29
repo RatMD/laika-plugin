@@ -1,14 +1,18 @@
-[![LAIKA Logo](./.github/logo.png)](https://laika.works)
+[![LAIKA Logo](https://raw.githubusercontent.com/RatMD/laika-plugin/master/.github/logo.png)](https://laika.works)
 
 RatMD.Laika - A Vue3 Bridge for OctoberCMS
 ==========================================
 
-**Laika** lets your pair the power of OctoberCMS with the ease of Vue 3. Inspired by Inertia, Laika 
-brings your two favourites together without the headache of managing two routers. 
+**Laika** lets you pair the power of OctoberCMS with the ease of Vue 3. Inspired by Inertia, Laika
+brings your two favourites together without the headache of managing two routers.
 
 Next stop, the Moon! ... Or visit [laika.works](https://laika.works/) first for more details.
 
-- [RatMD.Laika](https://github.com/RatMD/laika-plugin) (October CMS plugin)
+You're currently looking at **RatMD.Laika** runs on the server. When October matches a URL to a Vue 
+page, the plugin reads the page and layout settings, runs the PHP lifecycle methods and prepares the 
+data that Vue receives as props.
+
+- [RatMD.Laika](https://github.com/RatMD/laika-plugin) (October CMS plugin) **← You’re here**
 - [@rat.md/laika](https://github.com/RatMD/laika.js) (TypeScript library)
 - [RatMD.Laika](https://github.com/RatMD/laika-theme) (October CMS demo theme)
 
@@ -30,6 +34,7 @@ Next stop, the Moon! ... Or visit [laika.works](https://laika.works/) first for 
 - PHP 8.4+
 - October CMS 4.0+ (4.4+ recommended)
 - A Vue `^3.5.0` theme with `@rat.md/laika` 0.2.2 for RatMD.Laika 0.2.1
+- Node.js 24+ with npm to build the theme
 
 ## Installation
 
@@ -40,7 +45,8 @@ php artisan plugin:install RatMD.Laika
 ```
 
 For an existing Vue 3 theme, install [laika.js](https://github.com/RatMD/laika.js#installation)
-in the theme directory. For a working example, see the [demo theme](https://github.com/RatMD/laika-theme#installation).
+in the theme directory. For a working example, see the
+[demo theme](https://github.com/RatMD/laika-theme#installation).
 
 ## Usage
 

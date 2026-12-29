@@ -50,7 +50,7 @@ Before we begin, make sure your development environment meets the following requ
 ### Frontend
 
 - Vue `^3.5.0` and `@rat.md/laika` `^0.2.2` for RatMD.Laika 0.2.1
-- Node.js 22.12+ or 24 LTS with npm for the Vite 7 setup below
+- Node.js 24+ with npm for the Vite 7 setup below
 
 Node.js is required during development and when building your frontend assets. Your production
 website can run on a regular October CMS hosting environment using pre-built assets.
